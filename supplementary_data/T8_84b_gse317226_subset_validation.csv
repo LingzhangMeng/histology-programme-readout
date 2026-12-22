@@ -1,0 +1,4 @@
+subset,n_spots,spots_per_section,per_section_median,per_section_min,per_section_max,n_sections_scored
+all,4636,1159.0,0.6423,0.6117,0.6669,4
+k2_pitch112um,1155,288.8,0.6363,0.6006,0.6551,4
+k3_pitch168um_nonoverlap,520,130.0,0.6472,0.5674,0.7115,4

@@ -1,0 +1,5 @@
+model,spearman_pooled,spearman_per_sample_median,spearman_per_donor_median,auc_topquartile_median,between_sample
+zero_shot_kpmp,0.3064,0.3076,0.3076,0.6761,0.4
+zero_shot_pooled,0.2903,0.362,0.362,0.7063,-0.2
+dan_d256,0.664,0.6424,0.6424,0.8367,0.6
+within_LODO,0.7947,0.8183,0.8183,0.9403,0.8

@@ -1,0 +1,6 @@
+cohort,protocol,n_spots,n_slides,n_donors,spearman_pooled,spearman_per_slide_median,pred_scale_mu,pred_scale_sd,calib_slope,calib_intercept,calib_r2,calib_in_the_large,within_slide_slope,within_slide_intercept,within_slide_r2,slide_mean_slope,slide_mean_r2
+KPMP,leave_one_cohort_out,25851,23,22,0.3821,0.3778,-0.0012,0.0795,0.2907,0.0314,0.1775,-0.0322,0.2472,0.0,0.1806,0.5971,0.3601
+GSE250138,leave_one_cohort_out,22715,23,7,0.0813,0.4034,0.0306,0.055,0.1664,-0.0117,0.0078,0.0382,0.6577,-0.0,0.144,0.263,0.0183
+GSE304669,leave_one_cohort_out,4074,4,4,0.5879,0.3583,0.0136,0.0651,1.1094,0.0107,0.3667,-0.0123,0.6066,0.0,0.1618,2.2976,0.8981
+GSE307817,pooled_source,21738,12,5,0.4216,0.5978,0.0147,0.0675,0.7416,-0.0391,0.2391,0.0432,0.9749,0.0,0.3829,0.7135,0.1859
+GSE317226,pooled_source,4636,4,4,0.664,0.6424,0.0147,0.0675,1.0966,-0.0466,0.4416,0.0452,1.0545,-0.0,0.4248,1.2225,0.5821

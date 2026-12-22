@@ -1,0 +1,6 @@
+model,setting,spearman_pooled,spearman_per_section_median,auc_topquartile_median,between_section
+phikon_mouse_zeroshot,"cross-species zero-shot (KPMP-trained, no mouse labels)",-0.0203,-0.0143,0.4978,0.0
+colour_mouse_zeroshot,"cross-species zero-shot (KPMP-trained, no mouse labels)",0.0875,0.0675,0.4915,0.2
+phikon_mouse_LOSO,within-mouse leave-one-section-out (ceiling),0.6199,0.6278,0.8357,0.8
+colour_mouse_LOSO,within-mouse leave-one-section-out (ceiling),0.5268,0.536,0.7845,1.0
+phikon_mouse_zeroshot_shuffled,control: within-section label shuffle,0.0003,-0.0044,0.5012,0.0

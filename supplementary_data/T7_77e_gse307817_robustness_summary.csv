@@ -1,0 +1,3 @@
+model,observed,null_mean,null_sd,null_q95,null_max,n_perm,p_empirical,seeds_mean,seeds_sd,seeds_min,seeds_max
+dan_d256,0.5978,-0.0008,0.0091,0.013,0.0329,200,0.005,0.5562,0.0224,0.5273,0.5838
+zero_shot_kpmp,0.2408,-0.0004,0.0087,0.0127,0.0268,200,0.005,0.5562,0.0224,0.5273,0.5838

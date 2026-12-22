@@ -1,0 +1,6 @@
+cohort,encoder,protocol,n_slides,n_donors,n_spots,per_slide_median,per_donor_median,donors_positive,donor_sign_p,seed_mean,seed_sd,ceiling_v2,zero_shot_kpmp,zero_shot_pooled,phikon_fixed_recipe,delta_vs_phikon,phikon_ceiling
+KPMP,"Phikon-v2 (DINOv2 ViT-L, 1024-d)",leave_one_cohort_out,23,22,25851,0.3382,0.3511,22/22,0.0,0.2785,0.062,0.4865,,0.1009,0.3778,-0.0396,0.4994
+GSE250138,"Phikon-v2 (DINOv2 ViT-L, 1024-d)",leave_one_cohort_out,23,7,22715,0.2974,0.2846,7/7,0.00781,0.2696,0.0206,0.4833,-0.0564,0.164,0.4034,-0.106,0.5909
+GSE304669,"Phikon-v2 (DINOv2 ViT-L, 1024-d)",leave_one_cohort_out,4,4,4074,0.2953,0.2953,4/4,0.0625,0.2684,0.0321,0.4302,0.2572,0.0831,0.3583,-0.063,0.3983
+GSE307817,"Phikon-v2 (DINOv2 ViT-L, 1024-d)",pooled_source,12,5,21738,0.5016,0.4685,5/5,0.03125,0.468,0.0282,0.5805,0.2234,0.416,0.5978,-0.0962,0.6164
+GSE317226,"Phikon-v2 (DINOv2 ViT-L, 1024-d)",pooled_source,4,4,4636,0.7855,0.7855,4/4,0.0625,0.7402,0.0134,0.8154,0.0786,0.4223,0.6424,0.1431,0.8183

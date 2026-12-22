@@ -1,0 +1,19 @@
+cohort,unit,contrast,score,n_group,n_ref,mean_group,mean_ref,diff,auc,mwu_p,perm_p
+KPMP,slide,DKD vs Reference,molecular,11,6.0,0.0541,0.0096,0.0445,0.8636,0.0145,0.0077
+KPMP,slide,DKD vs Reference,predicted,11,6.0,0.0477,0.0186,0.0292,0.8788,0.0103,0.0096
+KPMP,slide,AKI vs Reference,molecular,6,6.0,0.051,0.0096,0.0415,0.6944,0.3095,0.10759
+KPMP,slide,AKI vs Reference,predicted,6,6.0,0.0591,0.0186,0.0405,1.0,0.0022,0.0025
+GSE250138,slide,ANCA vs control,molecular,20,3.0,0.0297,-0.0567,0.0864,0.95,0.0079,0.0024
+GSE250138,slide,ANCA vs control,predicted,20,3.0,0.031,0.0118,0.0192,0.6833,0.3546,0.27297
+KPMP,donor,DKD vs Reference,molecular,10,6.0,0.0561,0.0096,0.0465,0.8667,0.016,0.007
+KPMP,donor,DKD vs Reference,predicted,10,6.0,0.0482,0.0186,0.0296,0.9,0.0075,0.0063
+KPMP,donor,AKI vs Reference,molecular,6,6.0,0.051,0.0096,0.0415,0.6944,0.3095,0.10549
+KPMP,donor,AKI vs Reference,predicted,6,6.0,0.0591,0.0186,0.0405,1.0,0.0022,0.0024
+GSE304669,biopsy,chronic_active_AMR (descriptive),molecular,1,,-0.0186,,,,,
+GSE304669,biopsy,chronic_active_AMR (descriptive),predicted,1,,0.0202,,,,,
+GSE304669,biopsy,control (descriptive),molecular,1,,-0.0042,,,,,
+GSE304669,biopsy,control (descriptive),predicted,1,,-0.0096,,,,,
+GSE304669,biopsy,active_AMR (descriptive),molecular,1,,-0.0038,,,,,
+GSE304669,biopsy,active_AMR (descriptive),predicted,1,,0.0745,,,,,
+GSE304669,biopsy,acute_TCMR (descriptive),molecular,1,,0.1433,,,,,
+GSE304669,biopsy,acute_TCMR (descriptive),predicted,1,,0.0754,,,,,

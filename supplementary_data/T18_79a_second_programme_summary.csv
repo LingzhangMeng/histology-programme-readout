@@ -1,0 +1,17 @@
+cohort,model,spearman_pooled,spearman_per_sample_median,spearman_per_donor_median,auc_topquartile_median
+KPMP,zero_shot_kpmp,0.549,0.3797,0.3797,0.7061
+KPMP,zero_shot_pooled,0.17,0.1086,0.1086,0.5794
+KPMP,dan_d256_lam1.0_5seed_ens,0.3917,0.2017,0.2017,0.6439
+KPMP,within_LODO,0.4313,0.2851,0.2851,0.6658
+GSE250138,zero_shot_kpmp,-0.5161,-0.1193,-0.1193,0.4396
+GSE250138,zero_shot_pooled,0.472,0.1101,0.1101,0.5623
+GSE250138,dan_d256_lam1.0_5seed_ens,0.2651,0.2371,0.2371,0.6283
+GSE250138,within_LODO,0.6105,0.3658,0.3658,0.7061
+GSE304669,zero_shot_kpmp,-0.4598,0.1783,0.1783,0.5966
+GSE304669,zero_shot_pooled,0.0508,0.2099,0.2099,0.5995
+GSE304669,dan_d256_lam1.0_5seed_ens,0.4581,-0.0903,-0.0903,0.4796
+GSE304669,within_LODO,0.5895,0.1493,0.1493,0.5797
+GSE307817,zero_shot_kpmp,0.4197,0.1914,0.0564,0.6164
+GSE307817,zero_shot_pooled,0.4084,0.2384,0.3065,0.6469
+GSE307817,dan_d256_lam1.0_5seed_ens,0.4149,0.2357,0.1731,0.6582
+GSE307817,within_LODO,0.1565,0.3022,0.4012,0.6927

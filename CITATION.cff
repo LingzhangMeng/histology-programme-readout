@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this code or the derived tables, please cite the manuscript below."
+title: "Histology programme readout — analysis code"
+type: software
+authors:
+  - family-names: Meng
+    given-names: Lingzhang
+    affiliation: >-
+      Research Center for Medical Big Data and Artificial Intelligence, The People's Hospital of
+      Guangxi Zhuang Autonomous Region (Guangxi Academy of Medical Sciences), Nanning, China
+    orcid: "https://orcid.org/0009-0005-4155-192X"
+    email: lzmeng@gxams.org.cn
+license: MIT
+version: "1.0.0"
+keywords:
+  - computational pathology
+  - foundation model
+  - domain adaptation
+  - kidney
+  - spatial transcriptomics
+  - H&E histology
+repository-code: "https://github.com/LingzhangMeng/histology-programme-readout"
+preferred-citation:
+  type: article
+  title: >-
+    A histology foundation model reads a conserved kidney injury programme across cohorts only
+    after domain adaptation
+  authors:
+    - family-names: Meng
+      given-names: Lingzhang
+      orcid: "https://orcid.org/0009-0005-4155-192X"
+    - family-names: Ye
+      given-names: Kai
+      orcid: "https://orcid.org/0009-0006-8209-1090"
+  year: 2026
+  publisher:
+    name: "npj Digital Medicine (submitted)"

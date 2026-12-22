@@ -1,0 +1,35 @@
+# Python dependencies — histology programme readout
+#
+# Two environments were used (see the manuscript's "Software and hardware" section):
+#   * CPU / analysis        — Python 3.12, the block below
+#   * GPU / embeddings      — Python 3.11 + torch (ROCm or CUDA build), transformers, PyMuPDF
+#
+# Install:  pip install -r requirements.txt
+# GPU extras (install the torch build that matches your machine first):
+#   pip install transformers==5.27.1 pymupdf==2.2
+
+# --- analysis (CPU) ---
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.14.1
+scikit-learn==1.5.2
+matplotlib==3.9.2
+
+# --- single-cell / spatial ---
+scanpy==1.10.4
+anndata==0.11.1
+scikit-image==0.26.0
+joblib==1.5.3
+h5py==3.12.1
+tifffile==2024.8.30
+Pillow==12.3.0
+neuroCombat==0.2.12
+
+# --- embeddings, adapters, figure composition (GPU env) ---
+# torch==2.14.0        (ROCm 7.14 build used here; a CUDA build works identically)
+torchvision==0.21.0
+transformers==5.27.1
+pymupdf==2.2
+
+# --- reading GEO series matrices ---
+pyarrow

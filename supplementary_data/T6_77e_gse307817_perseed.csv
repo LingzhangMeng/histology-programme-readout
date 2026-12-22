@@ -1,0 +1,6 @@
+model,width,seed,spearman_pooled,spearman_per_sample_median,spearman_per_donor_median,auc_topquartile_median,between_sample
+dan_d256,256,0,0.4768,0.5273,0.5502,0.7359,0.4056
+dan_d256,256,1,0.3666,0.5838,0.5417,0.7922,0.0559
+dan_d256,256,2,0.5255,0.5684,0.6075,0.8004,0.4965
+dan_d256,256,3,0.3906,0.5405,0.5471,0.7495,0.3566
+dan_d256,256,4,0.2225,0.5608,0.4624,0.794,0.1748

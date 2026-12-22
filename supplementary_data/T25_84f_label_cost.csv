@@ -1,0 +1,19 @@
+cohort,n_labeled,spearman,unit,source,recipe,note
+GSE250138,0,0.1998,donors,58a_fewshot.csv,zero-shot ridge (k = 0),
+GSE250138,1,0.4453,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,2,0.4866,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,3,0.4941,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,4,0.538,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,5,0.5298,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,6,0.5645,donors,58a_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE304669,0,-0.0016,donors,61c_gse304669_fewshot.csv,zero-shot ridge (k = 0),
+GSE304669,1,0.4436,donors,61c_gse304669_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE304669,2,0.3703,donors,61c_gse304669_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE304669,3,0.4016,donors,61c_gse304669_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE322686 (mouse),0,-0.0143,sections,60d_gse322686_fewshot.csv,zero-shot ridge (k = 0),no DAN on the mouse arm — the zero-shot value IS the 0-label value
+GSE322686 (mouse),1,0.5242,sections,60d_gse322686_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE322686 (mouse),2,0.5673,sections,60d_gse322686_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE322686 (mouse),3,0.5901,sections,60d_gse322686_fewshot.csv,few-shot ridge (KPMP + k target units),
+GSE250138,0,0.4034,donors,"76b / 60c (fixed recipe, no target labels)","fixed recipe (0 labels, unsupervised DAN)",
+GSE304669,0,0.3583,donors,"76b / 60c (fixed recipe, no target labels)","fixed recipe (0 labels, unsupervised DAN)",
+GSE322686 (mouse),0,-0.0143,sections,"76b / 60c (fixed recipe, no target labels)","fixed recipe (0 labels, unsupervised DAN)",no DAN on the mouse arm — the zero-shot value IS the 0-label value

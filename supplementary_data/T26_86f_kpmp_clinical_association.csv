@@ -1,0 +1,13 @@
+association,n,spearman,ci_lo,ci_hi,p,null,note
+eGFR vs predicted (all with eGFR),15,-0.7179,-0.9449,-0.3297,0.0026,no monotone association (2-sided Spearman),
+eGFR vs molecular (all with eGFR),15,-0.4607,-0.8116,0.12,0.0839,no monotone association (2-sided Spearman),
+eGFR vs predicted (DKD),9,-0.6333,-1.0,0.1854,0.0671,no monotone association (2-sided Spearman),
+eGFR vs molecular (DKD),9,-0.7667,-1.0,-0.113,0.0159,no monotone association (2-sided Spearman),
+eGFR vs predicted (AKI),6,0.2571,-0.8065,1.0,0.6228,no monotone association (2-sided Spearman),
+eGFR vs molecular (AKI),6,-0.2571,-1.0,0.8,0.6228,no monotone association (2-sided Spearman),
+proteinuria bin vs predicted,11,0.6715,0.1546,0.9197,0.0237,no monotone association (2-sided Spearman),
+proteinuria bin vs molecular,11,0.7216,0.2723,0.9107,0.0122,no monotone association (2-sided Spearman),
+predicted vs molecular (all 22 donors),22,0.6228,0.2906,0.8236,0.002,no monotone association (2-sided Spearman),
+DKD vs AKI — predicted,15,,,,0.0496,same distribution (2-sided Mann–Whitney),DKD n=9 median 0.032 · AKI n=6 median -0.004
+DKD vs AKI — molecular,15,,,,0.9546,same distribution (2-sided Mann–Whitney),DKD n=9 median 0.049 · AKI n=6 median 0.059
+DKD vs AKI — egfr,15,,,,0.036,same distribution (2-sided Mann–Whitney),DKD n=9 median 58.179 · AKI n=6 median 84.288

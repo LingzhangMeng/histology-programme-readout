@@ -1,0 +1,9 @@
+model,seed_mean,seed_sd,setting,spearman_pooled,spearman_per_section_median,auc_topquartile_median,between_section,shuffle_null_q95,shuffle_null_p
+zero_shot_kpmp,,,"cross-species zero-shot (KPMP ridge, 60c control)",-0.0203,-0.0143,0.4978,0.0,,
+zero_shot_pooled,,,"3-human-cohort pooled ridge, no mouse labels",-0.0198,-0.0079,0.5037,-0.8,,
+within_LODO,,,"within-mouse leave-one-section-out (ceiling, 60c control)",0.6199,0.6278,0.8357,0.8,,
+dan_d256,0.1596,0.0328,"THE FIXED RECIPE (label-free DAN, no mouse labels)",0.1768,0.162,0.5925,0.8,0.0122,0.0
+fewshot_k0,,,"few-shot ridge (KPMP + k labelled mouse sections) — read from 60d, not recomputed",,-0.0143,,,,
+fewshot_k1,,,"few-shot ridge (KPMP + k labelled mouse sections) — read from 60d, not recomputed",,0.5242,,,,
+fewshot_k2,,,"few-shot ridge (KPMP + k labelled mouse sections) — read from 60d, not recomputed",,0.5673,,,,
+fewshot_k3,,,"few-shot ridge (KPMP + k labelled mouse sections) — read from 60d, not recomputed",,0.5901,,,,

@@ -1,0 +1,179 @@
+claim,quoted,found
+cohort totals,"79 capture units from 56 donors, 95,449 spots/pseudo-spots",True
+mouse totals,"39 sections and 84,794 scored spots",True
+KPMP fixed-recipe median,0.378,True
+GSE250138 fixed-recipe median,0.403,True
+GSE304669 fixed-recipe median,0.358,True
+GSE307817 fixed-recipe median,0.598,True
+GSE317226 fixed-recipe,0.642,True
+GSE317226 zero-shot KPMP ridge,0.308,True
+GSE317226 zero-shot pooled ridge,0.362,True
+GSE317226 ceiling,0.818,True
+GSE307817 ceiling,0.642,True
+KPMP ci_lo,0.304,True
+KPMP ci_hi,0.413,True
+GSE250138 ci_lo,0.339,True
+GSE250138 ci_hi,0.447,True
+GSE307817 ci_lo,0.530,True
+GSE307817 ci_hi,0.674,True
+GSE307817 n>=0.35,11/12,True
+zero-shot KPMP->GSE250138,0.200,True
+zero-shot KPMP->GSE304669,−0.002,True
+GSE307817 zero-shot,0.241,True
+GSE307817 pooled ridge,0.549,True
+KPMP within-cohort ceiling,0.499,True
+GSE250138 within-cohort ceiling,0.591,True
+GSE304669 within-cohort ceiling,0.398,True
+paired vs zero-shot,0.291,True
+paired p vs zero-shot,4.9×10⁻⁴,True
+paired vs ceiling,−0.050,True
+shuffle null q95,0.013,True
+shuffle null p,0.005,True
+seed mean,0.556,True
+seed sd,0.022,True
+KPMP donor median,0.383,True
+GSE250138 donor median,0.394,True
+GSE304669 donor median,0.358,True
+GSE307817 donor median,0.598,True
+GSE317226 donor median,0.642,True
+KPMP donor sign p,2.4×10⁻⁷,True
+GSE250138 donor sign p,0.0078,True
+GSE307817 donor sign p,0.031,True
+GSE317226 donor floor,0.0625,True
+ICC range,0.28–0.31,True
+block-level paired 5/5,5/5 blocks,True
+block-level paired p,0.031,True
+block-level paired delta,+0.291,True
+84b all pseudo-spots,0.642,True
+84b k=2 lattice,0.636,True
+84b k=3 lattice,0.647,True
+84b n_spots,"4,636",True
+84b n_spots,"1,155",True
+84b n_spots,520,True
+59b phikon_raw,0.499,True
+59b phikon_gray,0.409,True
+59b phikon_hs,0.362,True
+59b phikon_h,0.336,True
+colour descriptor,0.387,True
+paired phikon_gray vs colour_raw,+0.042,True
+paired phikon_hs vs colour_raw,+0.009,True
+paired phikon_h vs colour_raw,−0.005,True
+paired phikon_hr vs colour_raw,−0.067,True
+KPMP reliability ceiling,0.915,True
+KPMP share of ceiling,55,True
+GSE250138 reliability ceiling,0.970,True
+GSE250138 share of ceiling,61,True
+GSE304669 reliability ceiling,0.959,True
+GSE304669 share of ceiling,42,True
+centre/border min,0.79,True
+centre/border max,0.93,True
+map similarity adapted vs within,0.90,True
+mouse zero-shot,−0.014,True
+mouse LOSO,0.628,True
+mouse k=1,0.524,True
+second programme ceiling range,0.15–0.37,True
+second programme DAN min,−0.09,True
+KPMP DKD vs Reference slide predicted AUC,0.879,True
+KPMP DKD vs Reference donor predicted AUC,0.900,True
+GSE250138 ANCA vs control slide predicted AUC,0.683,True
+within-group rho DKD,+0.89,True
+within-group rho ANCA,+0.42,True
+within-group rho AKI,0.03,True
+within-group rho Reference,−0.60,True
+shift ratio low,58,True
+shift ratio high,126,True
+colour |d| low,0.94,True
+colour |d| high,2.59,True
+colour cohort AUC,0.97,True
+split-half cosine,0.166,True
+best colour-blind zero-shot,0.223,True
+76a d256 KPMP,0.376,True
+76a d256 GSE250138,0.413,True
+76a d256 GSE304669,0.393,True
+ladder pooling KPMP,0.246,True
+ladder pooling GSE250138,0.282,True
+ladder pooling GSE304669,0.121,True
+ladder ComBat on embeddings KPMP,0.129,True
+ladder ComBat on embeddings GSE250138,0.341,True
+ladder ComBat on embeddings GSE304669,0.159,True
+ladder stain augmentation GSE250138,0.275,True
+ladder stain augmentation GSE304669,0.121,True
+ladder DANN adapter KPMP,0.307,True
+ladder DANN adapter GSE250138,0.305,True
+ladder DANN adapter GSE304669,0.205,True
+ladder nuclei morphology KPMP,0.390,True
+ladder nuclei morphology GSE250138,0.001,True
+ladder nuclei morphology GSE304669,0.242,True
+ladder UDA on unlabeled target GSE250138,0.341,True
+ladder UDA on unlabeled target GSE304669,0.103,True
+ladder DAN + stain-aug ensemble KPMP,0.388,True
+ladder DAN + stain-aug ensemble GSE250138,0.396,True
+ladder DAN + stain-aug ensemble GSE304669,0.229,True
+multiplicity count,187 hyper-parameter configurations,True
+bar share of ceiling low,36–38 %,True
+pct of ceiling GSE307817,97 %,True
+pct of ceiling GSE317226,79 %,True
+86c phikon-v2 recipe KPMP,0.338,True
+86c phikon-v2 recipe GSE250138,0.297,True
+86c phikon-v2 recipe GSE304669,0.295,True
+86c phikon-v2 recipe GSE307817,0.502,True
+86c phikon-v2 recipe GSE317226,0.786,True
+86d phikon-v2 per-cohort best KPMP,0.353,True
+86d phikon-v2 per-cohort best GSE250138,0.319,True
+86d phikon-v2 per-cohort best GSE304669,0.355,True
+86d settings per cohort,12 width × λ settings,True
+86f eGFR-predicted rho,−0.72,True
+86f eGFR-predicted ci_lo,−0.94,True
+86f eGFR-predicted ci_hi,−0.33,True
+86f eGFR-predicted p,0.0026,True
+86f eGFR-predicted n,n = 15,True
+86f proteinuria-predicted rho,+0.67,True
+86f proteinuria-predicted p,0.024,True
+86f proteinuria-predicted n,n = 11,True
+86f eGFR-molecular rho,−0.46,True
+86f eGFR-molecular p,0.084,True
+86f proteinuria-molecular rho,+0.72,True
+86f proteinuria-molecular p,0.012,True
+86f donor-level pred-molecular rho,+0.62,True
+86f donor-level p,0.0020,True
+86f AKI rho,+0.26,True
+86f AKI p,0.62,True
+86f DKD rho,−0.63,True
+86f DKD p,0.067,True
+86f DKD-AKI eGFR p,0.036,True
+86f DKD-AKI predicted p,0.050,True
+86f DKD-AKI molecular p,0.95,True
+86g mouse fixed-recipe median,0.162,True
+86g mouse shuffle-null q95,0.012,True
+86g mouse null permutations,200 permutations,True
+90b GSE300895 dan_d256,0.480,True
+90b GSE300895 within_LODO,0.697,True
+90b GSE300895 zero_shot_kpmp,0.390,True
+90b GSE273978 dan_d256,0.445,True
+90b GSE273978 within_LODO,0.829,True
+90b GSE273978 zero_shot_kpmp,0.485,True
+90b GSE206306 dan_d256,0.072,True
+90b GSE206306 within_LODO,0.253,True
+90b GSE206306 zero_shot_kpmp,0.167,True
+90b GSE308511 dan_d256,−0.162,True
+90b GSE308511 within_LODO,0.645,True
+90b GSE308511 zero_shot_kpmp,0.091,True
+90b GSE300895 zero_shot_pooled (the ridge caveat),0.513,True
+GSE273978 donor median,0.445,True
+GSE273978 donors positive,7/8,True
+GSE308511 donor median,−0.215,True
+GSE308511 donors positive,3/10,True
+GSE300895 donor median,0.480,True
+GSE300895 donors positive,3/3,True
+GSE273978 donor sign p,0.035,True
+GSE300895 donor sign p,0.125,True
+GSE206306 n_units,10,True
+GSE206306 n_donors,11,True
+GSE300895 n_donors,3,True
+GSE273978 n_donors,8,True
+GSE308511 n_donors,10,True
+four deposits spot total,"59,767 spots",True
+GSE200115 spots,"29,270",True
+coarse GSE308511 image,10.87 µm/px,True
+GSE273978 ortholog coverage,727/757,True
+GSE308511 ortholog coverage,757/757,True

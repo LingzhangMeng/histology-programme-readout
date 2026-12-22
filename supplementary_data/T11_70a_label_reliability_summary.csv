@@ -1,0 +1,4 @@
+cohort,n_spots,n_slides,split_half_r,spearman_brown_reliability,rho_ceiling,phikon_within_cohort_rho,observed_over_ceiling
+KPMP,25851,23,0.7207,0.8377,0.9152,0.4994,0.5457
+GSE250138,22715,23,0.8885,0.941,0.97,0.5909,0.6092
+GSE304669,4074,4,0.8519,0.9201,0.9592,0.3983,0.4152

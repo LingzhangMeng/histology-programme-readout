@@ -1,0 +1,5 @@
+cohort,n_spots,n_units,n_donors,units_pooling_multiple_donors,donors_with_multiple_units,donor_nests_in_unit
+GSE273978,17461,8,8,0,0,True
+GSE308511,25871,12,10,0,2,True
+GSE206306,11695,10,11,1,0,False
+GSE300895,4740,3,3,0,0,True
