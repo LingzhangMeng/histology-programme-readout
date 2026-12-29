@@ -3,13 +3,12 @@
 93a_compose_manuscript_figures.py — the manuscript figure folder for the npj DM submission.
 
 Collects the SIX combined main figures and builds the FOUR combined supplementary figures
-(the 47 individual SI diagnostics regrouped by argument role, trimmed from 12 to 6 figures on
-2026-12-22 to sit closer to the journal's normative SI size; see
+(current diagnostics regrouped by argument role; see
 `npj_docs/FIGURE_PLAN_COMBINED_NPJDM.md` §3 + addendum), all vector, into
 
     2026.12.22_manuscript/figures/
         main/           Figure1..Figure6  (.pdf + 300-dpi .jpeg)
-        supplementary/  SupplementaryFigure_S1..S12 (.pdf + .jpeg)
+        supplementary/  SupplementaryFigure_S1..S4 (.pdf + .jpeg)
         Combined_Supplementary_Figures_S1-S4.pdf    (the 4 on one file)
         README_figures.md
         LEGENDS_combined_supplementary_figures.md
@@ -17,7 +16,8 @@ Collects the SIX combined main figures and builds the FOUR combined supplementar
 Rules followed
   * **vector composition** — every combined SI figure is assembled from the SOURCE VECTOR PDFs
     with PyMuPDF `show_pdf_page` (never rasterised); a JPEG preview is also written at 300 dpi;
-  * page width = **A4 width (595.44 pt = 8.27 in)**, height fits the content; Arial;
+  * page width starts at **A4 width (595.44 pt = 8.27 in)** and widens when needed to preserve
+    source text at ≥5 pt; height fits the content; Arial;
   * every panel is labelled **a), b), c)** in bold at its top-left, followed by the one-line
     panel caption (taken from the 85a caption list — never hand-typed);
   * nothing is downscaled below the width fit; a per-figure scale factor is reported;
@@ -64,10 +64,12 @@ GROUPS = [
     ("S2", "Alternative transfer variants and the UDA search detail",
      ["65a_phikon2_transfer", "64d_consensus_direction", "69a_combined_recipe",
       "73b_dan_robustness", "74b_dan_aug", "75b_dan_single_source", "75c_dan_aug_fraction"]),
-    ("S3", "Calibration, failure analysis, label cost, and the mouse fixed recipe",
-     ["84d_calibration", "84e_failure_analysis", "84f_label_cost", "86g_mouse_fixed_recipe"]),
-    ("S4", "Second encoder and the four further deposits",
-     ["86c_phikon2_fixed_recipe", "86e_phikon2_sweep", "91a_new_cohorts"]),
+    ("S3", "Calibration, failure analysis and label cost",
+     ["84d_calibration", "84e_failure_analysis", "84f_label_cost"]),
+    ("S4", "Second encoder and prospective extensions",
+     ["86c_phikon2_fixed_recipe", "86e_phikon2_sweep", "91a_new_cohorts",
+      "109e_gse333529_external_validation", "112d_gse226533_external_validation",
+      "113a_gse333529_external_clinical"]),
 ]
 
 W = 595.44                      # A4 width in pt (8.27 in)
@@ -96,19 +98,23 @@ def compose(label, title, stems, caps):
         assert len(d) == 1, f"{s}: source has {len(d)} pages"
         srcs.append((s, d, d[0].rect.width, d[0].rect.height))
 
+    # Widen a supplementary page when necessary to preserve the source's rendered font sizes.
+    page_w = max(W, max(w for _, _, w, _ in srcs) + 2 * MARGIN)
+    usable = page_w - 2 * MARGIN
+
     # ---- first pass: layout (scale each panel to the usable width, never upscale)
     y = MARGIN
     y += 16.0                                    # figure title line
     rows, scale_min = [], 1.0
     for i, (s, d, w, h) in enumerate(srcs):
-        sc = min(1.0, USABLE / w)
+        sc = min(1.0, usable / w)
         scale_min = min(scale_min, sc)
         rows.append((i, s, d, sc, w * sc, h * sc))
         y += CAP_H + h * sc + GAP
     H = y + MARGIN
 
     doc = pymupdf.open()
-    page = doc.new_page(width=W, height=H)
+    page = doc.new_page(width=page_w, height=H)
     page.insert_text((MARGIN, MARGIN + 11), f"Supplementary Figure {label} | {title}",
                      fontsize=10, fontname="arialbd", fontfile=ARIAL_B)
     yy = MARGIN + 16.0 + 4
@@ -116,7 +122,7 @@ def compose(label, title, stems, caps):
         # panel letter (bold) + one-line caption (wrapped in the remaining width)
         page.insert_text((MARGIN, yy + 9.5), f"{LETTERS[i]})", fontsize=9,
                          fontname="arialbd", fontfile=ARIAL_B)
-        rc = pymupdf.Rect(MARGIN + 18, yy + 0.5, W - MARGIN, yy + CAP_H - 1)
+        rc = pymupdf.Rect(MARGIN + 18, yy + 0.5, page_w - MARGIN, yy + CAP_H - 1)
         body = caps.get(s, s)
         left = page.insert_textbox(rc, body, fontsize=7.5, fontname="arial", fontfile=ARIAL)
         if left < 0:                              # does not fit at 7.5 pt -> 6.5 pt
@@ -127,7 +133,7 @@ def compose(label, title, stems, caps):
         page.show_pdf_page(pymupdf.Rect(x0, y0, x0 + w, y0 + h), d, 0)
         yy = y0 + h + GAP
         d.close()
-    return doc, W, H, rows, scale_min
+    return doc, page_w, H, rows, scale_min
 
 
 def main():
@@ -166,7 +172,7 @@ def main():
         print(f"[SI {label}] {len(stems)} panels, page {w / 72:.2f} x {h / 72:.2f} in, "
               f"min scale {sc:.2f} -> {os.path.basename(fn)}.pdf")
         doc.close()
-    comp.set_metadata({"title": "Combined supplementary figures S1-S12 (npj DM)",
+    comp.set_metadata({"title": f"Combined supplementary figures S1-S{len(GROUPS)} (npj DM)",
                        "author": "histology-AI arm"})
     compname = f"Combined_Supplementary_Figures_S1-S{len(GROUPS)}.pdf"
     comp.save(f"{OUT}/{compname}", garbage=3, deflate=True)
@@ -187,8 +193,8 @@ def write_readme(info, legends, caps):
         lines.append(f"| Figure {num} | `main/Figure{num}_{slug}.pdf` (+`.jpeg`) | `{stem}` |")
     lines += ["", "## Combined supplementary figures — `supplementary/`", "",
               "Each is ONE page composed from the SOURCE VECTOR PDFs of the analysis diagnostics "
-              "(PyMuPDF `show_pdf_page`, never rasterised); page width = A4 width (8.27 in), "
-              "height fits the content; panel letters a), b), c) are added at the top-left of each "
+              "(PyMuPDF `show_pdf_page`, never rasterised); page width starts at A4 (8.27 in) and "
+              "widens when needed to preserve ≥5-pt source text; height fits the content; panel letters a), b), c) are added at the top-left of each "
               "panel with its one-line caption.", "",
               "| new SI | title | panels | file | page (in) | panel scale |", "|---|---|---:|---|---|---|"]
     for label, title, w, h, n, sc, fn in info:
@@ -202,8 +208,8 @@ def write_readme(info, legends, caps):
               "- `81a_evidence_figure` — retired (superseded by main Figure 2).",
               "- `77d_gse307817_validation`, `86f_kpmp_clinical_endpoint` — never in the SI; "
               "their content sits inside main Figures 2 and 6 (per-seed detail is in `77e`).",
-              "- the 30 MI tables are not figures: `npj_submission/supplementary_tables/` "
-              "(to be labelled **Supplementary Data 1–30** per the journal's SI rule).", "",
+              "- the Supplementary Data tables are not figures: `npj_submission/supplementary_tables/` "
+              "(numbered **Supplementary Data** per the journal's SI rule).", "",
               "## Notes", "",
               "- the source diagnostics keep their own internal sub-panel letters; the combined "
               "figure adds the outer a), b), c) letters and the one-line panel caption;",

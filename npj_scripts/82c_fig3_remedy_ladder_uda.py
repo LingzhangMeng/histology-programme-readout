@@ -159,7 +159,8 @@ def main():
     FC.despine_legend(ax, ncol=3, fontsize=5.4, loc="lower left")
     FC.panel(ax, "d", x=-0.155, y=1.05)
 
-    FC.save(fig, STEM, tight=False)
+    FC.save(fig, STEM, tight=False,
+            title="Figure 3 | Adaptation outperforms simpler remedies in the development cohorts")
     for lab, setting, d in rows:
         print(f"{lab:26s} {str(setting):26s} " + "  ".join(
             f"{c}={d[c]:+.3f}" if c in d else f"{c}=  na " for c in TGT))

@@ -11,7 +11,7 @@ Panels (every number is read from an npj_tables CSV):
   c  occlusion: centre/border ratio per cohort (71a_occlusion_summary) and the importance-map
      similarity of the adapted vs zero-shot model with the cohort's own model
      (80a_dan_occlusion_similarity)
-  d  label reliability: the split-half ceiling sqrt(rel) vs the observed within-cohort rho
+  d  count-thinning reference sqrt(rel) vs the observed within-cohort rho
      (70a_label_reliability_summary)
 
 Outputs (prefix 82d_):
@@ -117,11 +117,11 @@ def main():
             transform=ax.transAxes, fontsize=5.0, va="top", color="0.25", linespacing=1.3)
     FC.panel(ax, "c", x=-0.17, y=1.05)
 
-    # ---- d: reliability ceiling
+    # ---- d: count-thinning reference
     ax = fig.add_subplot(gs[1, 1]); FC.nice_axes(ax)
     xx = np.arange(len(CEIL3))
     ax.bar(xx - 0.19, [float(r70.loc[c, "rho_ceiling"]) for c in CEIL3], width=0.36, color="0.82",
-           zorder=2, label="ceiling √reliability")
+           zorder=2, label="√split-half reliability")
     ax.bar(xx + 0.19, [float(r70.loc[c, "phikon_within_cohort_rho"]) for c in CEIL3], width=0.36,
            color=FC.M_CEIL, zorder=2, label="observed within-cohort ρ")
     for i, c in enumerate(CEIL3):
@@ -130,11 +130,12 @@ def main():
     ax.set_ylim(0, 1.15)
     ax.set_xticks(xx); ax.set_xticklabels(CEIL3, fontsize=5.8, rotation=15, ha="right")
     ax.set_ylabel("Spearman")
-    ax.set_title("the ceiling is the model, not the label", loc="left", pad=4)
+    ax.set_title("count-thinning reference vs within-cohort readout", loc="left", pad=4)
     FC.despine_legend(ax, fontsize=5.2, loc="lower right")
     FC.panel(ax, "d", x=-0.17, y=1.05)
 
-    FC.save(fig, STEM, tight=False)
+    FC.save(fig, STEM, tight=False,
+            title="Figure 4 | The readout contains colour-associated and non-chromatic information")
     print(pd.DataFrame({"feature": labs, "per_donor_rho": np.round(vals, 4)}).to_string(index=False))
 
 

@@ -194,6 +194,7 @@ def main():
     ax.set_ylabel("per-sample Spearman (mean ± sd over 3 seeds)")
     ax.set_title("73b — DAN robustness")
     ax.legend(fontsize=7, frameon=False)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/73b_dan_robustness.pdf")
     fig.savefig(f"{OUT_P}/73b_dan_robustness.jpeg", dpi=300, facecolor="white")

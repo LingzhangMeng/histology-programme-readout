@@ -221,6 +221,7 @@ def main():
     ax[1].set_xlabel("predicted (KPMP-trained Phikon ridge)")
     ax[1].set_ylabel("observed programme score (GSE250138)")
     ax[1].set_title("b  zero-shot predictions")
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/57c_gse250138_zeroshot.pdf")
     fig.savefig(f"{OUT_P}/57c_gse250138_zeroshot.jpeg", dpi=300, facecolor="white")

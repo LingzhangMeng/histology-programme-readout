@@ -4,10 +4,10 @@
 
 Panels (every number is read from an npj_tables CSV):
   a  study schematic — H&E tile -> frozen Phikon -> DAN adapter -> per-spot programme score,
-     with the five cohorts and their sizes underneath (56a/57a/61a/77a/60a sample summaries)
+     with four human cohorts and their sizes underneath (56a/57a/61a/77a sample summaries)
   b  cohort map: spots per cohort, slides / donors / programme-gene coverage
   c  zero-shot transfer matrix (61d_transfer_matrix.csv); the diagonal is the within-cohort
-     ceiling, NOT a transfer number
+     reference, NOT a transfer number
   d  embedding shift against its matched-size null (61d_cohort_shift_summary.csv; the
      colour |delta| per slide is printed on each bar)
   e  direction agreement cos(w_KPMP, w_cohort) in the STANDARDISED space, against the KPMP
@@ -39,7 +39,6 @@ def cohort_facts():
     g2 = FC.read("57a_gse250138_sample_summary.csv")
     g3 = FC.read("61a_gse304669_sample_summary.csv")
     g7 = FC.read("77a_gse307817_sample_summary.csv")
-    mo = FC.read("60a_gse322686_sample_summary.csv")
     m_don = FC.read("77b_gse307817_tile_index.csv").donor.nunique()
     d_don = FC.read("61b_gse304669_tile_index.csv").donor.nunique()
     rows = [
@@ -48,16 +47,13 @@ def cohort_facts():
              genes=int((k.n_up + k.n_down).max()), role="training domain"),
         dict(cohort="GSE250138", slides=g2.gsm.nunique(), donors=np.nan,
              spots=int(g2.n_spots.sum()), genes=int((g2.n_up + g2.n_down).max()),
-             role="external cohort"),
+             role="development cohort"),
         dict(cohort="GSE304669", slides=g3.accession.nunique(), donors=d_don,
              spots=int(g3.n_spots.sum()), genes=int((g3.n_up + g3.n_down).max()),
-             role="2nd human cohort"),
+             role="development cohort"),
         dict(cohort="GSE307817", slides=g7.accession.nunique(), donors=m_don,
              spots=int(g7.n_spots.sum()), genes=int((g7.n_up + g7.n_down).max()),
              role="external validation"),
-        dict(cohort="GSE322686", slides=mo.gsm.nunique(), donors=mo.gsm.nunique(),
-             spots=int(mo.n_spots.sum()), genes=int((mo.n_up + mo.n_down).max()),
-             role="mouse (cross-species)"),
     ]
     return pd.DataFrame(rows)
 
@@ -82,19 +78,20 @@ def draw_schematic(ax, f):
             ax.add_patch(FancyArrowPatch((x0 + w + 0.008, 0.62), (boxes[i + 1][0] - 0.008, 0.62),
                                          arrowstyle="-|>", mutation_scale=7, linewidth=0.8,
                                          color="0.3", transform=ax.transAxes, zorder=3))
-    # cohort strip: five evenly spaced mini-labels (name · size · role)
+    # cohort strip: four evenly spaced mini-labels (name · size · role)
     xs = np.linspace(0.10, 0.90, len(f))
     for x, r in zip(xs, f.itertuples()):
-        unit = "sections" if r.cohort == "GSE322686" else "slides"
         ax.text(x, 0.30, r.cohort, ha="center", fontsize=6.2, fontweight="bold",
                 color=FC.COH_COL[r.cohort], transform=ax.transAxes)
-        ax.text(x, 0.17, f"{int(r.slides)} {unit} · {int(r.spots):,} spots", ha="center",
+        ax.text(x, 0.17, f"{int(r.spots):,} spots", ha="center",
                 fontsize=5.6, color="0.15", transform=ax.transAxes)
         ax.text(x, 0.03, r.role, ha="center", fontsize=5.2, color="0.40", style="italic",
                 transform=ax.transAxes)
 
 
 def main():
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial"],
+                         "svg.fonttype": "none", "pdf.fonttype": 42})
     FC.journal_style(7.0)
     f = cohort_facts()
     sh = FC.read("61d_cohort_shift_summary.csv")
@@ -138,7 +135,7 @@ def main():
                     color="white" if v > 0.33 else "0.1",
                     fontweight="bold" if on_diag else "normal")
             if on_diag:
-                ax.text(j, i + 0.22, "within-cohort ceiling", ha="center", va="center",
+                ax.text(j, i + 0.22, "within-cohort reference", ha="center", va="center",
                         fontsize=5.2, style="italic",
                         color="white" if v > 0.33 else "0.35")
     ax.set_xticks(range(3)); ax.set_xticklabels(coh3, fontsize=6.2)
@@ -152,10 +149,10 @@ def main():
 
     # ---- d: shift magnitude vs matched null
     ax = fig.add_subplot(gs[2, 0]); FC.nice_axes(ax)
-    order = ["GSE250138", "GSE304669", "GSE322686_mouse"]
+    order = ["GSE250138", "GSE304669"]
     sh = sh.set_index("cohort").loc[order]
     xs = np.arange(len(order))
-    ax.bar(xs, sh.imb_shift_ratio, color=[FC.COH_COL[c] for c in FC.COHORT_ORDER[1:]], width=0.62,
+    ax.bar(xs, sh.imb_shift_ratio, color=[FC.COH_COL[c] for c in order], width=0.62,
            zorder=2)
     ax.set_yscale("log")
     for i, r in enumerate(sh.itertuples()):
@@ -165,15 +162,20 @@ def main():
                          f"{r.colour_cohort_auc:.2f}", ha="center", fontsize=5.2, color="0.25",
                 linespacing=1.15)
     ax.set_ylim(0.7, 700)
-    ax.set_xticks(xs); ax.set_xticklabels(["GSE250138", "GSE304669", "mouse"], fontsize=6.2)
+    ax.set_xticks(xs); ax.set_xticklabels(order, fontsize=6.2)
     ax.set_ylabel("embedding shift / matched-size null")
-    ax.set_title("cohort shift is enormous", loc="left", pad=4)
+    ax.set_yticks([1, 10, 100]); ax.set_yticklabels(["1", "10", "100"])
+    ax.set_title("feature shift vs matched null", loc="left", pad=4)
     FC.panel(ax, "d", x=-0.30, y=1.04)
 
-    # ---- e: direction agreement (standardised space)
+    # ---- e: fitted weight cosines in separately standardised and raw coordinates
     ax = fig.add_subplot(gs[2, 1]); FC.nice_axes(ax)
-    ax.bar(xs, sh.weight_cosine_std_vs_KPMP, color=[FC.COH_COL[c] for c in FC.COHORT_ORDER[1:]],
-           width=0.62, zorder=2)
+    w = 0.34
+    ax.bar(xs - w / 2, sh.weight_cosine_std_vs_KPMP,
+           color=[FC.COH_COL[c] for c in order], width=w, zorder=2,
+           label="separately standardised")
+    ax.bar(xs + w / 2, sh.weight_cosine_raw_vs_KPMP, color="0.75", width=w, zorder=2,
+           label="raw coordinates")
     ref = float(sh.kpmp_split_half_cosine_std.iloc[0])
     ax.axhline(ref, color=FC.M_CEIL, ls="--", lw=0.9, zorder=3)
     ax.text(len(xs) - 0.55, ref + 0.012, f"KPMP split-half {ref:.2f}", fontsize=5.6,
@@ -181,37 +183,41 @@ def main():
     ax.axhline(0, color="0.4", lw=0.5)
     for i, v in enumerate(sh.weight_cosine_std_vs_KPMP):
         ax.text(i, v + (0.012 if v >= 0 else -0.03), f"{v:+.2f}", ha="center", fontsize=5.8)
-    ax.set_xticks(xs); ax.set_xticklabels(["GSE250138", "GSE304669", "mouse"], fontsize=6.2)
-    ax.set_ylim(-0.075, 0.215)
-    ax.set_ylabel("cos(w$_{KPMP}$, w$_{cohort}$)")
-    ax.set_title("the direction does not transfer", loc="left", pad=4)
+    ax.set_xticks(xs); ax.set_xticklabels(order, fontsize=6.2)
+    ax.set_ylim(-1.18, 1.18)
+    ax.set_ylabel("ridge-weight cosine")
+    ax.set_title("weight cosines are coordinate dependent", loc="left", pad=4)
+    FC.despine_legend(ax, fontsize=5.0, loc="upper left")
     FC.panel(ax, "e", x=-0.30, y=1.04)
 
     # ---- f: colour-blind input does not rescue transfer
     ax = fig.add_subplot(gs[2, 2]); FC.nice_axes(ax)
     arms = ["raw", "h", "hq", "gray"]
     arm_lab = ["raw RGB", "haematoxylin", "per-cohort H", "luminance"]
-    tgt = ["GSE250138", "GSE304669", "GSE322686"]
-    tgt_lab = ["GSE250138", "GSE304669", "mouse"]
+    tgt = ["GSE250138", "GSE304669"]
     w = 0.2
     for k, (a, al) in enumerate(zip(arms, arm_lab)):
         vals = []
         for t in tgt:
             row = cb[(cb.arm == a) & (cb.setting == f"zero_shot_to_{t}")]
             vals.append(float(row.spearman_per_sample_median.iloc[0]) if len(row) else np.nan)
-        ax.bar(np.arange(3) + (k - 1.5) * w, vals, width=w * 0.92,
-               color=[FC.COH_COL[c] for c in ["GSE250138", "GSE304669", "GSE322686"]]
+        ax.bar(np.arange(len(tgt)) + (k - 1.5) * w, vals, width=w * 0.92,
+               color=[FC.COH_COL[c] for c in tgt]
                if a == "raw" else plt.cm.Greys(0.35 + 0.15 * k),
                zorder=2, label=al)
     FC.bar_line(ax)
-    ax.set_xticks(range(3)); ax.set_xticklabels(tgt_lab, fontsize=5.8)
+    ax.set_xticks(range(len(tgt))); ax.set_xticklabels(tgt, fontsize=5.8)
     ax.set_ylim(-0.28, 0.42)
     ax.set_ylabel("zero-shot per-slide Spearman")
     ax.set_title("colour-blind input does not help", loc="left", pad=4)
     FC.despine_legend(ax, ncol=1, fontsize=5.2, loc="lower left")
     FC.panel(ax, "f", x=-0.30, y=1.04)
 
-    FC.save(fig, STEM, tight=False)
+    FC.save(fig, STEM, tight=False,
+            title="Figure 1 | Initial cross-cohort transfer is weak despite within-cohort readout")
+    fig.savefig(f"{FC.OUT_P}/{STEM}.pdf")
+    fig.savefig(f"{FC.OUT_P}/{STEM}.svg")
+    fig.savefig(f"{FC.OUT_P}/{STEM}.png", dpi=300, facecolor="white")
     print(f.round(4).to_string(index=False))
 
 

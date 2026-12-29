@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-84c_draft_number_check.py — every number quoted in MANUSCRIPT_DRAFT_NPJDM.md is traced back to
-the npj_tables CSV it came from (and the table value is recomputed here, not copied).
+84c_draft_number_check.py — every registered number quoted in both manuscript sources is traced
+back to the npj_tables CSV it came from (and the table value is recomputed here, not copied).
 
 For each quoted claim the script computes the value from the source table and asserts that the
 same string appears in the draft. Any mismatch is printed and the script exits non-zero.
@@ -13,6 +13,8 @@ Env : /home/meng/envs/sidish_env/bin/python. Reads only; no writes to the tables
 from __future__ import annotations
 
 import importlib
+import json
+import math
 import os
 import sys
 
@@ -26,8 +28,12 @@ from config import BASE  # noqa: E402
 
 OUT_T = f"{BASE}/npj_digital_medicine_manuscript/npj_tables"
 DRAFT = f"{BASE}/npj_digital_medicine_manuscript/npj_docs/MANUSCRIPT_DRAFT_NPJDM.md"
+PRIMARY_DRAFT = f"{BASE}/npj_digital_medicine_manuscript/2026.12.22_manuscript/MANUSCRIPT_NPJDM.md"
 
 MINUS = "\u2212"
+# The pre-declared pass bar (Spearman): an engineering threshold, not a clinical one. No table stores
+# it; main() asserts it against the development protocol that declares it.
+BAR = 0.35
 
 
 def rd(name):
@@ -35,36 +41,57 @@ def rd(name):
 
 
 def main():
-    text = open(DRAFT, encoding="utf-8").read()
+    texts = [" ".join(open(path, encoding="utf-8").read().split())
+             for path in [DRAFT, PRIMARY_DRAFT]]
+    protocol = " ".join(open(f"{BASE}/npj_digital_medicine_manuscript/npj_docs/"
+                             "DEVELOPMENT_TUNING_PROTOCOL.md", encoding="utf-8").read().split())
+    assert f"the {BAR:.2f} engineering threshold" in protocol, \
+        "the development protocol no longer declares the bar"
     rows = []
 
     def chk(label, s):
-        ok = s in text
+        ok = all(s in text for text in texts)
         rows.append(dict(claim=label, quoted=s, found=bool(ok)))
         return ok
 
-    # ---- cohort totals (2026-12-22 fold-in: seven human cohorts + four mouse series)
+    # ---- human-only cohort totals
     human = [("56a_kpmp_spot_summary.csv", "n_spots", "KPMP"),
              ("57a_gse250138_sample_summary.csv", "n_spots", "GSE250138"),
              ("61a_gse304669_sample_summary.csv", "n_spots", "GSE304669"),
              ("77a_gse307817_sample_summary.csv", "n_spots", "GSE307817"),
              ("83b_gse317226_sample_summary.csv", "n_pseudospots", "GSE317226"),
              ("88c_gse206306_sample_summary.csv", "n_spots", "GSE206306"),
-             ("88d_gse300895_sample_summary.csv", "n_pseudospots", "GSE300895")]
-    mouse = ["60a_gse322686_sample_summary.csv", "88a_gse273978_sample_summary.csv",
-             "88b_gse308511_sample_summary.csv", "88e_gse200115_visium_sample_summary.csv"]
+             ("88d_gse300895_sample_summary.csv", "n_pseudospots", "GSE300895"),
+             ("98a_gse211785_sample_summary.csv", "n_spots", "GSE211785"),
+             ("109a_gse333529_sample_summary.csv", "n_spots", "GSE333529"),
+             ("112b_gse226533_sample_summary.csv", "n_spots", "GSE226533")]
     tot_sec = sum(len(rd(f)) for f, _, _ in human)
     tot_sp = sum(int(rd(f)[c].sum()) for f, c, _ in human)
     a84 = rd("84a_donor_level_inference.csv")
     stc = rd("84a_new_cohort_donor_structure.csv").set_index("cohort")
-    nested_human = ["KPMP", "GSE250138", "GSE304669", "GSE307817", "GSE317226", "GSE300895"]
+    nested_human = ["KPMP", "GSE250138", "GSE304669", "GSE317226", "GSE300895"]
+    subject7 = json.loads(open(f"{OUT_T}/117a_gse307817_inference_summary.json",
+                               encoding="utf-8").read())
     tot_don = (int(a84.loc[a84.cohort.isin(nested_human), "n_donors"].sum())
-               + int(stc.loc["GSE206306", "n_donors"]))   # GSE206306: donors pool on a unit
-    chk("cohort totals", f"{tot_sec} capture units from {tot_don} donors, "
+               + int(subject7["n_subjects"])
+               + int(stc.loc["GSE206306", "n_donors"])
+               + int(rd("98a_gse211785_sample_summary.csv").donor.nunique())
+               + int(rd("109a_gse333529_sample_summary.csv").donor.nunique())
+               + int(rd("112b_gse226533_sample_summary.csv").donor.nunique()))
+    assert (tot_sec, tot_don, tot_sp) == (99, 83, 143963)
+    chk("cohort totals", f"{tot_sec} capture units from {tot_don} donors/subjects and "
                          f"{tot_sp:,} spots/pseudo-spots")
-    m_sec = sum(len(rd(f)) for f in mouse)
-    m_sp = sum(int(rd(f).n_spots.sum()) for f in mouse)
-    chk("mouse totals", f"{m_sec} sections and {m_sp:,} scored spots")
+    chk("pre-declared threshold", f"pre-declared {BAR:.2f}")
+
+    # ---- tile field size: the four tile-geometry tables all record the same physical field
+    field_values = set()
+    for name in ("61b_gse304669_tile_geometry.csv", "77b_gse307817_tile_geometry.csv",
+                 "83c_gse317226_tile_geometry.csv", "89a_new_cohorts_tile_geometry.csv"):
+        field_values.update(rd(name).fig_um.round(1).tolist())
+    assert field_values == {143.6}, f"the tile field is not uniform: {field_values}"
+    (field,) = field_values
+    chk("tile field size (hyphenated)", f"{field:.1f}-µm")
+    chk("tile field size (spaced)", f"{field:.1f} µm")
 
     # ---- fixed-recipe medians (81a) and the fifth cohort (83e)
     m = rd("81a_master_results.csv")
@@ -103,8 +130,9 @@ def main():
     # ---- paired comparisons (78b)
     p = rd("78b_paired_validation.csv").set_index("comparison")
     chk("paired vs zero-shot", f"{p.loc['dan_d256 vs zero_shot_kpmp', 'median_diff']:.3f}")
-    chk("paired p vs zero-shot", "4.9×10⁻⁴")
+    chk("paired vs pooled ridge", f"+{p.loc['dan_d256 vs zero_shot_pooled', 'median_diff']:.4f}")
     chk("paired vs ceiling", f"{MINUS}{abs(p.loc['dan_d256 vs within_LODO', 'median_diff']):.3f}")
+    chk("within-reference comparison is not equivalence", "not evidence of equivalence")
 
     # ---- shuffle null + seed spread (77e)
     r = rd("77e_gse307817_robustness_summary.csv").set_index("model")
@@ -120,7 +148,7 @@ def main():
         chk(f"{f} donor median", f"{v:.3f}")
     chk("KPMP donor sign p", "2.4×10⁻⁷")
     chk("GSE250138 donor sign p", f"{float(a84.loc[a84.cohort == 'GSE250138', 'sign_p_donor'].iloc[0]):.4f}")
-    chk("GSE307817 donor sign p", f"{float(a84.loc[a84.cohort == 'GSE307817', 'sign_p_donor'].iloc[0]):.3f}")
+    chk("GSE307817 subject paired sign p", f"{subject7['subject_exact_one_sided_sign_p']:.6f}")
     chk("GSE317226 donor floor", f"{float(a84.loc[a84.cohort == 'GSE317226', 'sign_p_donor'].iloc[0]):.4f}")
     icc_lo = float(a84.loc[a84.cohort == "GSE250138", "icc_between_donor"].iloc[0])
     icc_hi = float(a84.loc[a84.cohort == "GSE307817", "icc_between_donor"].iloc[0])
@@ -129,6 +157,15 @@ def main():
     chk("block-level paired 5/5", f"{int((pr.delta > 0).sum())}/{len(pr)} blocks")
     chk("block-level paired p", f"{float(pr.sign_p_donor_blocks.iloc[0]):.3f}")
     chk("block-level paired delta", f"{float(pr.median_delta.iloc[0]):+.3f}".replace("-", MINUS))
+    chk("block-level pooled-ridge 5/5", f"{int((pr.delta_pooled > 0).sum())}/{len(pr)} blocks")
+    chk("block-level pooled-ridge p", f"{float(pr.sign_p_donor_blocks_pooled.iloc[0]):.5f}")
+    chk("block-level pooled-ridge delta", f"{float(pr.median_delta_pooled.iloc[0]):+.3f}")
+
+    e83ps = rd("83e_gse317226_validation_persample.csv").pivot(
+        index="sample", columns="model", values="spearman")
+    d83 = e83ps["dan_d256"] - e83ps["zero_shot_pooled"]
+    chk("GSE317226 pooled-ridge gain", f"{d83.median():+.4f}")
+    chk("GSE317226 pooled-ridge positives", f"{int((d83 > 0).sum())}/{len(d83)} sections")
 
     # ---- Visium HD overlap sensitivity (84b)
     v84 = rd("84b_gse317226_subset_validation.csv")
@@ -158,17 +195,47 @@ def main():
     s80 = rd("80a_dan_occlusion_similarity.csv").iloc[0]
     chk("map similarity adapted vs within", f"{float(s80['dan_d256|within_cohort_ridge']):.2f}")
 
-    # ---- scope (60c/60d, 79a, 63a)
-    c60 = rd("60c_gse322686_crossspecies_summary.csv").set_index("model")
-    chk("mouse zero-shot", f"{MINUS}{abs(float(c60.loc['phikon_mouse_zeroshot', 'spearman_per_section_median'])):.3f}")
-    chk("mouse LOSO", f"{float(c60.loc['phikon_mouse_LOSO', 'spearman_per_section_median']):.3f}")
-    f60 = rd("60d_gse322686_fewshot.csv")
-    chk("mouse k=1", f"{float(f60.loc[f60.k_sections == 1, 'per_section_rho_median'].iloc[0]):.3f}")
-    p79 = rd("79a_second_programme_summary.csv")
-    ceil79 = p79[p79.model == "within_LODO"].spearman_per_sample_median
-    chk("second programme ceiling range",
-        f"{ceil79.min():.2f}–{ceil79.max():.2f}".replace("0.15", "0.15").replace("0.37", "0.37"))
-    chk("second programme DAN min", f"{MINUS}{abs(p79[p79.model.str.startswith('dan')].spearman_per_sample_median.min()):.2f}")
+    # ---- direct evidence-review corrections
+    from scipy.stats import wilcoxon
+    ph = rd("56f_phikon_perfold.csv").pivot(index="donor", columns="feature", values="spearman")
+    cr = rd("56c_baseline_perfold.csv")
+    cr = cr[cr.feature == "colour"].set_index("donor").spearman
+    raw_delta = ph["phikon_raw"] - cr.reindex(ph.index)
+    chk("raw Phikon versus raw colour Wilcoxon p", "6.53 × 10⁻⁵")
+    assert np.isclose(wilcoxon(raw_delta).pvalue, 6.5326691e-05, rtol=1e-6)
+    cg = rd("56g_colour_redundancy.csv").set_index("embedding")
+    chk("colour plus Phikon increment",
+        f"+{cg.loc['phikon_raw', 'rho_colour_plus_embedding'] - cg.loc['phikon_raw', 'rho_embedding']:.4f}")
+    chk("colour plus Phikon combined", f"{cg.loc['phikon_raw', 'rho_colour_plus_embedding']:.4f}")
+    w76 = rd("76b_dan_wide_confirm_summary.csv")
+    for c in ["KPMP", "GSE250138", "GSE304669"]:
+        v = w76[(w76.target == c) & (w76.width == 512) & (w76.lam == 1.0)].ens_spearman_per_sample.iloc[0]
+        chk(f"d512 also passes {c}", f"{v:.3f}")
+    m86 = rd("86c_phikon2_fixed_recipe_models.csv")
+    for c in ["KPMP", "GSE250138", "GSE304669"]:
+        v = m86[(m86.cohort == c) & (m86.model == "within_LODO")].spearman_per_sample_median.iloc[0]
+        chk(f"Phikon-v2 within-cohort reference {c}", f"{np.floor(v * 1000 + 0.5) / 1000:.3f}")
+    fe = rd("84e_failure_covariate_association.csv").set_index("covariate")
+    chk("failure split-half reliability rho", f"{fe.loc['split_half_r', 'spearman_pooled']:.4f}")
+    chk("failure split-half reliability CI",
+        f"{fe.loc['split_half_r', 'ci_lo']:.4f}–{fe.loc['split_half_r', 'ci_hi']:.4f}")
+    chk("failure residual rho", f"{MINUS}{abs(fe.loc['mean_score_resid', 'spearman_pooled']):.4f}")
+    chk("failure residual unadjusted p", f"{fe.loc['mean_score_resid', 'p_pooled']:.4f}")
+    chk("failure covariate scan size", f"{len(fe)} covariates")
+    human_shift = rd("61d_cohort_shift_summary.csv").set_index("cohort").loc[
+        ["GSE250138", "GSE304669"]]
+    for v in human_shift.weight_cosine_raw_vs_KPMP:
+        chk("raw-coordinate ridge cosine", f"{MINUS if v < 0 else '+'}{abs(v):.3f}")
+
+    # ---- scope (79a, 63a)
+    p79 = rd("79a_second_programme_summary.csv").pivot_table(
+        index="cohort", columns="model", values="spearman_per_sample_median")
+    for c in ["KPMP", "GSE250138", "GSE304669", "GSE307817"]:
+        for model in ["zero_shot_pooled", "dan_d256_lam1.0_5seed_ens", "within_LODO"]:
+            chk(f"matched second programme {c} {model}",
+                f"{p79.loc[c, model]:.3f}".replace("-", MINUS))
+    assert "KPMP" not in rd("79a_second_programme_summary.csv").query(
+        "model == 'zero_shot_kpmp'").cohort.to_numpy(), "KPMP zero-shot must not be in-sample"
     d63 = rd("63a_disease_contrast_molecular_vs_predicted.csv")
     for (coh, unit, contrast, score, col) in [
             ("KPMP", "slide", "DKD vs Reference", "predicted", "auc"),
@@ -183,16 +250,16 @@ def main():
         rho = spearmanr(s63[s63.group == g].y_mol, s63[s63.group == g].y_pred).statistic
         chk(f"within-group rho {g}", f"{'+' if rho > 0 else MINUS}{abs(rho):.2f}".replace("+0.03", "0.03"))
 
-    # ---- shift anatomy (61d)
-    sh = rd("61d_cohort_shift_summary.csv")
-    chk("shift ratio low", f"{sh.imb_shift_ratio.min():.0f}")
-    chk("shift ratio high", f"{sh.imb_shift_ratio.max():.0f}")
-    chk("colour |d| low", f"{sh.colour_median_abs_d_slide.min():.2f}")
-    chk("colour |d| high", f"{sh.colour_median_abs_d_slide.max():.2f}")
-    chk("colour cohort AUC", f"{sh.colour_cohort_auc.min():.2f}")
-    chk("split-half cosine", f"{float(sh.kpmp_split_half_cosine_std.iloc[0]):.3f}")
+    # ---- human shift anatomy (61d)
+    chk("shift ratio low", f"{human_shift.imb_shift_ratio.min():.0f}")
+    chk("shift ratio high", f"{human_shift.imb_shift_ratio.max():.0f}")
+    chk("colour |d| low", f"{human_shift.colour_median_abs_d_slide.min():.2f}")
+    chk("colour |d| high", f"{human_shift.colour_median_abs_d_slide.max():.2f}")
+    chk("colour cohort AUC", f"{human_shift.colour_cohort_auc.min():.2f}")
+    chk("split-half cosine", f"{float(human_shift.kpmp_split_half_cosine_std.iloc[0]):.3f}")
     cbl = rd("62b_colourblind_transfer_summary.csv")
-    zs = cbl[cbl.setting.str.startswith("zero_shot") & (cbl.arm != "raw")].spearman_per_sample_median
+    human_zero = cbl.setting.isin(["zero_shot_to_GSE250138", "zero_shot_to_GSE304669"])
+    zs = cbl[human_zero & (cbl.arm != "raw")].spearman_per_sample_median
     chk("best colour-blind zero-shot", f"{zs.max():.3f}")
 
     # ---- adapter sweep (76a), ladder (82c), multiplicity, bar anchor, % of ceiling
@@ -210,13 +277,11 @@ def main():
         "67a_adapter_summary.csv", "68a_nuclei_baseline_summary.csv", "69a_combined_recipe_summary.csv",
         "72a_uda_summary.csv", "64a_multicohort_transfer_summary.csv", "64b_combat_transfer_summary.csv",
         "65a_phikon2_transfer_summary.csv"])
-    chk("multiplicity count", f"{multi} hyper-parameter configurations")
-    shares = 0.35 / rel.rho_ceiling.to_numpy()
+    chk("multiplicity count", f"{multi} development configurations")
+    shares = BAR / rel.rho_ceiling.to_numpy()
     chk("bar share of ceiling low", f"{shares.min() * 100:.0f}–{shares.max() * 100:.0f} %")
-    chk("pct of ceiling GSE307817",
-        f"{round(100 * fx.loc['GSE307817', 'median'] / s7.loc['within_LODO', 'spearman_per_sample_median'])} %")
-    chk("pct of ceiling GSE317226",
-        f"{round(100 * e83.loc['dan_d256', 'spearman_per_sample_median'] / e83.loc['within_LODO', 'spearman_per_sample_median'])} %")
+    chk("within-cohort share of count-thinning reference",
+        f"{100 * rel.observed_over_ceiling.min():.1f}–{100 * rel.observed_over_ceiling.max():.1f} %")
 
     # ---- second encoder with the fixed recipe (86b/86c) and its width x lambda re-selection (86d)
     # NB: GSE317226's median is exactly 0.7855 (mean of 0.7721 and 0.7989); `f"{v:.3f}"` on the
@@ -265,61 +330,174 @@ def main():
     chk("86f AKI rho", m2(ak.spearman))
     chk("86f AKI p", f"{ak.p:.2f}")
     dk = c86.loc["eGFR vs predicted (DKD)"]
-    chk("86f DKD rho", m2(dk.spearman))
-    chk("86f DKD p", f"{dk.p:.3f}")
+    chk("86f DKD rho", f"{dk.spearman:.4f}".replace("-", MINUS))
+    chk("86f DKD p", f"{dk.p:.4f}")
+    dm = c86.loc["eGFR vs molecular (DKD)"]
+    chk("86f DKD molecular rho", f"{dm.spearman:.4f}".replace("-", MINUS))
+    chk("86f DKD molecular p", f"{dm.p:.4f}")
     chk("86f DKD-AKI eGFR p", f"{c86.loc['DKD vs AKI — egfr'].p:.3f}")
     chk("86f DKD-AKI predicted p", f"{c86.loc['DKD vs AKI — predicted'].p:.3f}")
     chk("86f DKD-AKI molecular p", f"{c86.loc['DKD vs AKI — molecular'].p:.2f}")
 
-    # ---- the fixed recipe on the mouse arm (86g, Results 6)
-    g86 = rd("86g_mouse_fixed_recipe_summary.csv").set_index("model")
-    chk("86g mouse fixed-recipe median",
-        f"{g86.loc['dan_d256', 'spearman_per_section_median']:.3f}")
-    chk("86g mouse shuffle-null q95", f"{g86.loc['dan_d256', 'shuffle_null_q95']:.3f}")
-    chk("86g mouse null permutations", f"{len(rd('86g_mouse_shufflenull.csv'))} permutations")
-
-    # ---- 2026-12-22 fold-in: the four new cohorts (88a-90b, Results 6 + Supplementary Fig. S47)
-    # fmt3 is defined above (ROUND_HALF_UP on the stored 4-dp value): GSE206306's fixed-recipe
-    # median is 0.0715 and GSE273978's KPMP zero-shot 0.4845, both on a .xxx5 boundary.
+    # ---- later human deposits (88c-90b)
     e90 = rd("90b_new_cohort_validation_summary.csv").pivot_table(
         index="cohort", columns="model", values="spearman_per_sample_median")
-    for c in ["GSE300895", "GSE273978", "GSE206306", "GSE308511"]:
+    for c in ["GSE300895", "GSE206306"]:
         for m in ["dan_d256", "within_LODO", "zero_shot_kpmp"]:
             chk(f"90b {c} {m}", fmt3(e90.loc[c, m]).replace("-", MINUS))
     chk("90b GSE300895 zero_shot_pooled (the ridge caveat)", fmt3(e90.loc["GSE300895", "zero_shot_pooled"]))
-    for c, exp in [("GSE273978", 0.445), ("GSE308511", -0.215), ("GSE300895", 0.480)]:
-        v = float(a84.loc[a84.cohort == c, "donor_median"].iloc[0])
-        chk(f"{c} donor median", f"{v:.3f}".replace("-", MINUS))
-        chk(f"{c} donors positive",
-            str(a84.loc[a84.cohort == c, "donors_positive"].iloc[0]))
-    chk("GSE273978 donor sign p",
-        f"{float(a84.loc[a84.cohort == 'GSE273978', 'sign_p_donor'].iloc[0]):.3f}")
+    v = float(a84.loc[a84.cohort == "GSE300895", "donor_median"].iloc[0])
+    chk("GSE300895 donor median", f"{v:.3f}")
+    chk("GSE300895 donors positive",
+        str(a84.loc[a84.cohort == "GSE300895", "donors_positive"].iloc[0]))
     chk("GSE300895 donor sign p",
         f"{float(a84.loc[a84.cohort == 'GSE300895', 'sign_p_donor'].iloc[0]):.3f}")
     assert a84.loc[a84.cohort == "GSE206306", "donor_median"].isna().all(), \
         "GSE206306 must have no donor-level value (its units pool donors)"
     for c, col in [("GSE206306", "n_units"), ("GSE206306", "n_donors"),
-                   ("GSE300895", "n_donors"), ("GSE273978", "n_donors"),
-                   ("GSE308511", "n_donors")]:
+                   ("GSE300895", "n_donors")]:
         chk(f"{c} {col}", str(int(stc.loc[c, col])))
-    new_spot = sum(int(rd(f).n_spots.sum()) for f in
-                   ["88a_gse273978_sample_summary.csv", "88b_gse308511_sample_summary.csv",
-                    "88c_gse206306_sample_summary.csv"])
+    new_spot = int(rd("88c_gse206306_sample_summary.csv").n_spots.sum())
     new_psp = int(rd("88d_gse300895_sample_summary.csv").n_pseudospots.sum())
-    chk("four deposits spot total", f"{new_spot + new_psp:,} spots")
-    chk("GSE200115 spots", f"{int(rd('88e_gse200115_visium_sample_summary.csv').n_spots.sum()):,}")
-    g89 = rd("89a_new_cohorts_tile_geometry.csv").set_index("accession")
-    chk("coarse GSE308511 image", f"{float(g89.loc['GSM9247128_Exp44_7d_SK3753_LIG', 'um_per_px_hires']):.2f} µm/px")
-    for cov, gen in [("88a_gse273978_ortholog_coverage.csv", "GSE273978"),
-                     ("88b_gse308511_ortholog_coverage.csv", "GSE308511")]:
-        o = rd(cov)
-        chk(f"{gen} ortholog coverage",
-            f"{int(o.n_prog_found.iloc[0])}/{int(o.n_prog_mapped.iloc[0])}")
+    chk("two initial human deposits spot total", f"{new_spot + new_psp:,} spots/pseudo-spots")
+
+    # ---- independent GSE211785 extension and development-only tuning (96a-98d)
+    g98 = rd("98a_gse211785_sample_summary.csv")
+    t98 = rd("98b_gse211785_tile_index.csv")
+    v98 = rd("98d_gse211785_validation_summary.csv").set_index("model")
+    chk("ten human cohorts", f"{ {10: 'ten'}[len(human)]} human kidney cohorts")
+    chk("abstract human totals", f"{tot_sec} capture units, {tot_don} donors")
+    chk("GSE211785 molecular samples", f"{len(g98)} Visium FFPE kidney datasets")
+    chk("GSE211785 status", "3 control and 11 diseased")
+    assert g98.condition.value_counts().to_dict() == {"Disease": 11, "Control": 3}
+    chk("GSE211785 molecular spots", f"{int(g98.n_spots.sum()):,} scored spots")
+    chk("GSE211785 image-paired donors", f"{t98.donor.nunique()} image-paired donors")
+    chk("GSE211785 image-paired spots", f"{len(t98):,} spots")
+    coverage = int(g98.n_up.iloc[0] + g98.n_down.iloc[0])
+    chk("GSE211785 programme coverage", f"{coverage}/760")
+    chk("GSE211785 up coverage", f"{int(g98.n_up.iloc[0])}/466")
+    chk("GSE211785 down coverage", f"{int(g98.n_down.iloc[0])}/294")
+    for model in ["zero_shot_pooled", "dan_fixed_d256_lam1", "dan_selected_d512_lam3",
+                  "within_LODO"]:
+        chk(f"GSE211785 {model}",
+            f"{v98.loc[model, 'spearman_per_sample_median']:.3f}".replace("-", MINUS))
+    pr98 = rd("98d_gse211785_donor_paired.csv")
+    pr98 = pr98[pr98.donor.isna()].set_index("comparison")
+    b98 = pr98.loc["dan_selected_d512_lam3 vs zero_shot_pooled"]
+    chk("GSE211785 selected paired delta", f"+{b98.median_delta:.4f}")
+    chk("GSE211785 paired donors", f"{int(b98.n_positive)}/{int(b98.n_donors)} donors")
+    chk("GSE211785 paired sign p", f"{b98.exact_one_sided_sign_p:.3f}")
+    chk("GSE211785 paired bootstrap CI",
+        f"{MINUS}{abs(b98.boot_ci_lo):.4f} to +{b98.boot_ci_hi:.4f}")
+    # ---- the abstract's boundary sentence, counted from the tables rather than typed
+    prospective = rd("122a_prospective_cohort_summary.csv").set_index("cohort")
+    later = {"GSE300895": float(e90.loc["GSE300895", "dan_d256"]),
+             "GSE206306": float(e90.loc["GSE206306", "dan_d256"]),
+             "GSE211785": float(v98.loc["dan_fixed_d256_lam1", "spearman_per_sample_median"])}
+    later_ridge = {"GSE300895": float(e90.loc["GSE300895", "zero_shot_pooled"]),
+                   "GSE206306": float(e90.loc["GSE206306", "zero_shot_pooled"]),
+                   "GSE211785": float(v98.loc["zero_shot_pooled", "spearman_per_sample_median"])}
+    for c in prospective.index:
+        later[c] = float(prospective.loc[c, "fixed_dan_median"])
+        later_ridge[c] = float(prospective.loc[c, "pooled_ridge_median"])
+    n_pass = sum(v >= BAR for v in later.values())
+    assert len(later) == 5 and (n_pass, len(later) - n_pass) == (2, 3), (n_pass, later)
+    assert later_ridge["GSE300895"] > later["GSE300895"], "the named ridge caveat no longer holds"
+    assert set(prospective.feasibility_quadrant) == {"reference_high_dan_high",
+                                                     "reference_high_dan_low"}, \
+        "the two prospective cohorts are no longer one concordant and one discordant"
+    chk("five later human deposits",
+        "Five later deposits defined the boundary: two passed, three failed; "
+        "pooled ridge exceeded adaptation in GSE300895")
+    chk("prospective subset of the later deposits",
+        "Two of the five were prospective: one concordant with its within-cohort reference, one not")
+
+    tune = rd("97a_development_tuning_scores.csv")
+    grid97 = rd("97a_config_grid.csv")
+    chk("development tuning configurations",
+        f"{ {14: 'Fourteen'}[len(grid97)]} configurations")
+    for config, expected in [("c06", "0.376 / 0.395 / 0.383"),
+                             ("c02", "0.378 / 0.403 / 0.358")]:
+        values = tune[(tune.config_id == config) & (tune.ensemble == "mean") &
+                      (tune.adapted_weight == 1.0)].set_index("target")
+        ordered = values.loc[["KPMP", "GSE250138", "GSE304669"], "spearman"]
+        chk(f"development tuning {config}", " / ".join(f"{x:.3f}" for x in ordered))
+
+    # ---- frozen spatial/rank candidate in GSE211785
+    final102 = rd("102a_final_development_scores.csv")
+    selected102 = final102[final102.candidate_id == "k08"]
+    chk("spatial/rank development minimum", f"{selected102.spearman.min():.3f}")
+    external102 = rd("102b_frozen_external_summary.csv")
+    sub102 = external102[external102.cohort == "GSE211785"].set_index("model")
+    for model, expected in [("spatial_rank_candidate", 0.008), ("original_dan", 0.003)]:
+        value = float(sub102.loc[model, "spearman_per_sample_median"])
+        assert abs(value - expected) < 0.00051
+        chk(f"GSE211785 {model}", f"{value:.3f}")
+    paired102 = rd("102b_frozen_external_paired.csv")
+    paired102 = paired102[paired102.donor.isna()]
+    p102 = float(paired102[(paired102.cohort == "GSE211785") &
+                           (paired102.comparison == "spatial_rank_candidate vs original_dan")]
+                 .exact_one_sided_sign_p.iloc[0])
+    assert abs(p102 - 0.046) < 0.00051
+    chk("GSE211785 spatial/rank sign p", f"{p102:.3f}")
+    chk("GSE211785 candidate positive donors", "10/13 donors improved")
+
+    # ---- P0 integration: corrected subjects, prospective cohorts, feasibility and external clinical E1
+    totals122 = json.loads(open(f"{OUT_T}/122a_cohort_totals.json", encoding="utf-8").read())
+    assert totals122["n_human_cohorts"] == len(human)
+    assert totals122["n_capture_units"] == tot_sec
+    assert totals122["n_donors_or_subjects"] == tot_don
+    assert totals122["n_spots_pseudospots"] == tot_sp
+    chk("abstract corrected cohort totals",
+        f"ten human cohorts ({tot_sec} capture units, {tot_don} donors)")
+    chk("GSE307817 subject count", f"{subject7['n_subjects']} publication-verified")
+    chk("GSE307817 physical slides", "five physical slides")
+    chk("GSE307817 subject median paired gain", f"+{subject7['subject_median_delta']:.4f}")
+    chk("GSE307817 subject bootstrap CI",
+        f"+{subject7['subject_boot_ci_lo']:.4f} to +{subject7['subject_boot_ci_hi']:.4f}")
+    chk("GSE307817 slide-block sensitivity p", f"{subject7['block_exact_one_sided_sign_p']:.5f}")
+    chk("GSE307817 slide-block sensitivity median", f"+{subject7['block_median_delta']:.3f}")
+    chk("GSE307817 clinical feasibility",
+        f"eGFR for { {3: 'three'}[subject7['n_egfr']] } subjects and UPCR for one")
+
+    prospective = rd("122a_prospective_cohort_summary.csv").set_index("cohort")
+    for cohort, disease, decimals in [("GSE333529", "LN", 4), ("GSE226533", "AKI", 3)]:
+        row = prospective.loc[cohort]
+        chk(f"{cohort} fixed DAN", f"{row.fixed_dan_median:.3f}")
+        chk(f"{cohort} pooled ridge", f"{row.pooled_ridge_median:.3f}")
+        chk(f"{cohort} within reference", f"{row.within_reference_median:.3f}")
+        chk(f"{cohort} spots", f"{int(row.n_spots):,} spots")
+        donor_word = {2: "two", 4: "four"}[int(row.n_donors)]
+        chk(f"{cohort} donors", f"{donor_word} {disease} donors")
+        chk(f"{cohort} paired median", f"+{row.dan_minus_ridge_median:.4f}")
+        chk(f"{cohort} positive donors", f"{int(row.n_positive)}/{int(row.n_donors)} positive")
+        p_text = f"{row.exact_one_sided_sign_p:.4f}" if cohort == "GSE333529" else f"{row.exact_one_sided_sign_p:.3f}"
+        chk(f"{cohort} exact paired sign p", p_text)
+        chk(f"{cohort} paired bootstrap CI",
+            f"{MINUS}{abs(row.bootstrap_ci_lo):.4f} to +{row.bootstrap_ci_hi:.4f}")
+    association = rd("112e_prospective_feasibility_association.csv").iloc[0]
+    chk("ten-cohort feasibility rho", f"ρ = {association.spearman_reference_vs_dan:.3f}")
+    chk("ten-cohort feasibility CI",
+        f"{association.bootstrap_ci_lo:.3f}–{association.bootstrap_ci_hi:.3f}")
+    chk("ten-cohort quadrants", "seven high/high, two low/low and one discordant cohort")
+    chk("prospective feasibility incomplete", "two of five required prospective cohorts")
+    assert int(association.prospective_new_cohorts) == 2
+    assert "full prospective validation incomplete" in association.confirmatory_status
+
+    clinical = rd("113a_gse333529_clinical_associations.csv")
+    upcr = clinical[(clinical.endpoint == "upcr") & (clinical.predictor == "dan_fixed_d256_lam1")].iloc[0]
+    chk("external fixed-DAN UPCR rho", f"fixed-DAN–UPCR ρ = {upcr.spearman:.2f}")
+    chk("external fixed-DAN UPCR exact p", f"{upcr.exact_one_sided_p:.4f}")
+    chk("external fixed-DAN UPCR LOO range",
+        f"{upcr.loo_spearman_min:.2f}–{upcr.loo_spearman_max:.2f}")
+    chk("external clinical permutation space", f"{math.factorial(int(upcr.n_donors))} donor-label")
+    assert int(clinical.bh_q_secondary.notna().sum()) == 5
+    chk("external clinical secondary multiplicity", "five secondary tests")
 
     df = pd.DataFrame(rows)
     df.to_csv(f"{OUT_T}/84c_draft_number_check.csv", index=False)
     bad = df[~df.found]
-    print(f"checked {len(df)} quoted numbers — {len(df) - len(bad)} found in the draft, {len(bad)} missing")
+    print(f"checked {len(df)} quoted numbers — {len(df) - len(bad)} found in both manuscript sources, {len(bad)} missing")
     if len(bad):
         print(bad.to_string(index=False))
         sys.exit(1)

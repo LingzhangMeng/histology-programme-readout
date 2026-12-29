@@ -1,0 +1,254 @@
+claim,quoted,found
+cohort totals,"99 capture units from 83 donors/subjects and 143,963 spots/pseudo-spots",True
+pre-declared threshold,pre-declared 0.35,True
+tile field size (hyphenated),143.6-µm,True
+tile field size (spaced),143.6 µm,True
+KPMP fixed-recipe median,0.378,True
+GSE250138 fixed-recipe median,0.403,True
+GSE304669 fixed-recipe median,0.358,True
+GSE307817 fixed-recipe median,0.598,True
+GSE317226 fixed-recipe,0.642,True
+GSE317226 zero-shot KPMP ridge,0.308,True
+GSE317226 zero-shot pooled ridge,0.362,True
+GSE317226 ceiling,0.818,True
+GSE307817 ceiling,0.642,True
+KPMP ci_lo,0.304,True
+KPMP ci_hi,0.413,True
+GSE250138 ci_lo,0.339,True
+GSE250138 ci_hi,0.447,True
+GSE307817 ci_lo,0.530,True
+GSE307817 ci_hi,0.674,True
+GSE307817 n>=0.35,11/12,True
+zero-shot KPMP->GSE250138,0.200,True
+zero-shot KPMP->GSE304669,−0.002,True
+GSE307817 zero-shot,0.241,True
+GSE307817 pooled ridge,0.549,True
+KPMP within-cohort ceiling,0.499,True
+GSE250138 within-cohort ceiling,0.591,True
+GSE304669 within-cohort ceiling,0.398,True
+paired vs zero-shot,0.291,True
+paired vs pooled ridge,+0.0905,True
+paired vs ceiling,−0.050,True
+within-reference comparison is not equivalence,not evidence of equivalence,True
+shuffle null q95,0.013,True
+shuffle null p,0.005,True
+seed mean,0.556,True
+seed sd,0.022,True
+KPMP donor median,0.383,True
+GSE250138 donor median,0.394,True
+GSE304669 donor median,0.358,True
+GSE307817 donor median,0.598,True
+GSE317226 donor median,0.642,True
+KPMP donor sign p,2.4×10⁻⁷,True
+GSE250138 donor sign p,0.0078,True
+GSE307817 subject paired sign p,0.000244,True
+GSE317226 donor floor,0.0625,True
+ICC range,0.28–0.31,True
+block-level paired 5/5,5/5 blocks,True
+block-level paired p,0.031,True
+block-level paired delta,+0.291,True
+block-level pooled-ridge 5/5,5/5 blocks,True
+block-level pooled-ridge p,0.03125,True
+block-level pooled-ridge delta,+0.084,True
+GSE317226 pooled-ridge gain,+0.2773,True
+GSE317226 pooled-ridge positives,4/4 sections,True
+84b all pseudo-spots,0.642,True
+84b k=2 lattice,0.636,True
+84b k=3 lattice,0.647,True
+84b n_spots,"4,636",True
+84b n_spots,"1,155",True
+84b n_spots,520,True
+59b phikon_raw,0.499,True
+59b phikon_gray,0.409,True
+59b phikon_hs,0.362,True
+59b phikon_h,0.336,True
+colour descriptor,0.387,True
+paired phikon_gray vs colour_raw,+0.042,True
+paired phikon_hs vs colour_raw,+0.009,True
+paired phikon_h vs colour_raw,−0.005,True
+paired phikon_hr vs colour_raw,−0.067,True
+KPMP reliability ceiling,0.915,True
+KPMP share of ceiling,55,True
+GSE250138 reliability ceiling,0.970,True
+GSE250138 share of ceiling,61,True
+GSE304669 reliability ceiling,0.959,True
+GSE304669 share of ceiling,42,True
+centre/border min,0.79,True
+centre/border max,0.93,True
+map similarity adapted vs within,0.90,True
+raw Phikon versus raw colour Wilcoxon p,6.53 × 10⁻⁵,True
+colour plus Phikon increment,+0.0075,True
+colour plus Phikon combined,0.5069,True
+d512 also passes KPMP,0.373,True
+d512 also passes GSE250138,0.396,True
+d512 also passes GSE304669,0.376,True
+Phikon-v2 within-cohort reference KPMP,0.487,True
+Phikon-v2 within-cohort reference GSE250138,0.483,True
+Phikon-v2 within-cohort reference GSE304669,0.430,True
+failure split-half reliability rho,0.6229,True
+failure split-half reliability CI,0.3949–0.7791,True
+failure residual rho,−0.2767,True
+failure residual unadjusted p,0.0245,True
+failure covariate scan size,7 covariates,True
+raw-coordinate ridge cosine,−0.996,True
+raw-coordinate ridge cosine,+0.996,True
+matched second programme KPMP zero_shot_pooled,−0.004,True
+matched second programme KPMP dan_d256_lam1.0_5seed_ens,0.131,True
+matched second programme KPMP within_LODO,0.282,True
+matched second programme GSE250138 zero_shot_pooled,0.070,True
+matched second programme GSE250138 dan_d256_lam1.0_5seed_ens,0.171,True
+matched second programme GSE250138 within_LODO,0.366,True
+matched second programme GSE304669 zero_shot_pooled,0.101,True
+matched second programme GSE304669 dan_d256_lam1.0_5seed_ens,−0.131,True
+matched second programme GSE304669 within_LODO,0.149,True
+matched second programme GSE307817 zero_shot_pooled,0.238,True
+matched second programme GSE307817 dan_d256_lam1.0_5seed_ens,0.236,True
+matched second programme GSE307817 within_LODO,0.302,True
+KPMP DKD vs Reference slide predicted AUC,0.879,True
+KPMP DKD vs Reference donor predicted AUC,0.900,True
+GSE250138 ANCA vs control slide predicted AUC,0.683,True
+within-group rho DKD,+0.89,True
+within-group rho ANCA,+0.42,True
+within-group rho AKI,0.03,True
+within-group rho Reference,−0.60,True
+shift ratio low,58,True
+shift ratio high,126,True
+colour |d| low,0.94,True
+colour |d| high,1.39,True
+colour cohort AUC,0.99,True
+split-half cosine,0.166,True
+best colour-blind zero-shot,0.223,True
+76a d256 KPMP,0.376,True
+76a d256 GSE250138,0.413,True
+76a d256 GSE304669,0.393,True
+ladder pooling KPMP,0.246,True
+ladder pooling GSE250138,0.282,True
+ladder pooling GSE304669,0.121,True
+ladder ComBat on embeddings KPMP,0.129,True
+ladder ComBat on embeddings GSE250138,0.341,True
+ladder ComBat on embeddings GSE304669,0.159,True
+ladder stain augmentation GSE250138,0.275,True
+ladder stain augmentation GSE304669,0.121,True
+ladder DANN adapter KPMP,0.307,True
+ladder DANN adapter GSE250138,0.305,True
+ladder DANN adapter GSE304669,0.205,True
+ladder nuclei morphology KPMP,0.390,True
+ladder nuclei morphology GSE250138,0.001,True
+ladder nuclei morphology GSE304669,0.242,True
+ladder UDA on unlabeled target GSE250138,0.341,True
+ladder UDA on unlabeled target GSE304669,0.103,True
+ladder DAN + stain-aug ensemble KPMP,0.388,True
+ladder DAN + stain-aug ensemble GSE250138,0.396,True
+ladder DAN + stain-aug ensemble GSE304669,0.229,True
+multiplicity count,187 development configurations,True
+bar share of ceiling low,36–38 %,True
+within-cohort share of count-thinning reference,41.5–60.9 %,True
+86c phikon-v2 recipe KPMP,0.338,True
+86c phikon-v2 recipe GSE250138,0.297,True
+86c phikon-v2 recipe GSE304669,0.295,True
+86c phikon-v2 recipe GSE307817,0.502,True
+86c phikon-v2 recipe GSE317226,0.786,True
+86d phikon-v2 per-cohort best KPMP,0.353,True
+86d phikon-v2 per-cohort best GSE250138,0.319,True
+86d phikon-v2 per-cohort best GSE304669,0.355,True
+86d settings per cohort,12 width × λ settings,True
+86f eGFR-predicted rho,−0.72,True
+86f eGFR-predicted ci_lo,−0.94,True
+86f eGFR-predicted ci_hi,−0.33,True
+86f eGFR-predicted p,0.0026,True
+86f eGFR-predicted n,n = 15,True
+86f proteinuria-predicted rho,+0.67,True
+86f proteinuria-predicted p,0.024,True
+86f proteinuria-predicted n,n = 11,True
+86f eGFR-molecular rho,−0.46,True
+86f eGFR-molecular p,0.084,True
+86f proteinuria-molecular rho,+0.72,True
+86f proteinuria-molecular p,0.012,True
+86f donor-level pred-molecular rho,+0.62,True
+86f donor-level p,0.0020,True
+86f AKI rho,+0.26,True
+86f AKI p,0.62,True
+86f DKD rho,−0.6333,True
+86f DKD p,0.0671,True
+86f DKD molecular rho,−0.7667,True
+86f DKD molecular p,0.0159,True
+86f DKD-AKI eGFR p,0.036,True
+86f DKD-AKI predicted p,0.050,True
+86f DKD-AKI molecular p,0.95,True
+90b GSE300895 dan_d256,0.480,True
+90b GSE300895 within_LODO,0.697,True
+90b GSE300895 zero_shot_kpmp,0.390,True
+90b GSE206306 dan_d256,0.072,True
+90b GSE206306 within_LODO,0.253,True
+90b GSE206306 zero_shot_kpmp,0.167,True
+90b GSE300895 zero_shot_pooled (the ridge caveat),0.513,True
+GSE300895 donor median,0.480,True
+GSE300895 donors positive,3/3,True
+GSE300895 donor sign p,0.125,True
+GSE206306 n_units,10,True
+GSE206306 n_donors,11,True
+GSE300895 n_donors,3,True
+two initial human deposits spot total,"16,435 spots/pseudo-spots",True
+ten human cohorts,ten human kidney cohorts,True
+abstract human totals,"99 capture units, 83 donors",True
+GSE211785 molecular samples,14 Visium FFPE kidney datasets,True
+GSE211785 status,3 control and 11 diseased,True
+GSE211785 molecular spots,"37,143 scored spots",True
+GSE211785 image-paired donors,13 image-paired donors,True
+GSE211785 image-paired spots,"35,130 spots",True
+GSE211785 programme coverage,662/760,True
+GSE211785 up coverage,429/466,True
+GSE211785 down coverage,233/294,True
+GSE211785 zero_shot_pooled,−0.001,True
+GSE211785 dan_fixed_d256_lam1,0.003,True
+GSE211785 dan_selected_d512_lam3,0.004,True
+GSE211785 within_LODO,−0.008,True
+GSE211785 selected paired delta,+0.0068,True
+GSE211785 paired donors,8/13 donors,True
+GSE211785 paired sign p,0.291,True
+GSE211785 paired bootstrap CI,−0.0136 to +0.0165,True
+five later human deposits,"Five later deposits defined the boundary: two passed, three failed; pooled ridge exceeded adaptation in GSE300895",True
+prospective subset of the later deposits,"Two of the five were prospective: one concordant with its within-cohort reference, one not",True
+development tuning configurations,Fourteen configurations,True
+development tuning c06,0.376 / 0.395 / 0.383,True
+development tuning c02,0.378 / 0.403 / 0.358,True
+spatial/rank development minimum,0.385,True
+GSE211785 spatial_rank_candidate,0.008,True
+GSE211785 original_dan,0.003,True
+GSE211785 spatial/rank sign p,0.046,True
+GSE211785 candidate positive donors,10/13 donors improved,True
+abstract corrected cohort totals,"ten human cohorts (99 capture units, 83 donors)",True
+GSE307817 subject count,12 publication-verified,True
+GSE307817 physical slides,five physical slides,True
+GSE307817 subject median paired gain,+0.0905,True
+GSE307817 subject bootstrap CI,+0.0438 to +0.0988,True
+GSE307817 slide-block sensitivity p,0.03125,True
+GSE307817 slide-block sensitivity median,+0.084,True
+GSE307817 clinical feasibility,eGFR for three subjects and UPCR for one,True
+GSE333529 fixed DAN,0.517,True
+GSE333529 pooled ridge,0.479,True
+GSE333529 within reference,0.716,True
+GSE333529 spots,"3,399 spots",True
+GSE333529 donors,four LN donors,True
+GSE333529 paired median,+0.0379,True
+GSE333529 positive donors,3/4 positive,True
+GSE333529 exact paired sign p,0.3125,True
+GSE333529 paired bootstrap CI,−0.2195 to +0.1737,True
+GSE226533 fixed DAN,0.292,True
+GSE226533 pooled ridge,0.275,True
+GSE226533 within reference,0.450,True
+GSE226533 spots,"7,972 spots",True
+GSE226533 donors,two AKI donors,True
+GSE226533 paired median,+0.0171,True
+GSE226533 positive donors,1/2 positive,True
+GSE226533 exact paired sign p,0.750,True
+GSE226533 paired bootstrap CI,−0.0585 to +0.0926,True
+ten-cohort feasibility rho,ρ = 0.952,True
+ten-cohort feasibility CI,0.686–1.000,True
+ten-cohort quadrants,"seven high/high, two low/low and one discordant cohort",True
+prospective feasibility incomplete,two of five required prospective cohorts,True
+external fixed-DAN UPCR rho,fixed-DAN–UPCR ρ = 0.80,True
+external fixed-DAN UPCR exact p,0.1667,True
+external fixed-DAN UPCR LOO range,0.50–1.00,True
+external clinical permutation space,24 donor-label,True
+external clinical secondary multiplicity,five secondary tests,True

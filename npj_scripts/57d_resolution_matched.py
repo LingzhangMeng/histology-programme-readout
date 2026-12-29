@@ -184,6 +184,7 @@ def main():
     ax.axhline(0.199, color="r", ls="--", lw=0.8)
     ax.set_ylabel("median per-donor Spearman")
     ax.set_title("resolution-matched transfer (dotted: sharp LOSO 0.499; dashed: sharp zero-shot 0.199)")
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/57d_resolution_matched.pdf")
     fig.savefig(f"{OUT_P}/57d_resolution_matched.jpeg", dpi=300, facecolor="white")

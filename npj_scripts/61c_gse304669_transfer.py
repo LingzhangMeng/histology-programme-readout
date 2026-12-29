@@ -317,6 +317,7 @@ def main():
     ax[2].set_ylabel("held-out donor Spearman")
     ax[2].set_title("c  few-shot adaptation")
     ax[2].set_xticks(fsdf.k_donors)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/61c_gse304669_transfer.pdf")
     fig.savefig(f"{OUT_P}/61c_gse304669_transfer.jpeg", dpi=300, facecolor="white")

@@ -189,6 +189,7 @@ def main():
     ax.axhline(0.200, color="r", ls="--", lw=0.8)
     ax.set_ylabel("median per-sample Spearman")
     ax.set_title("cross-cohort stain normalisation (zero-shot transfer)")
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/58b_gse250138_stainnorm.pdf")
     fig.savefig(f"{OUT_P}/58b_gse250138_stainnorm.jpeg", dpi=300, facecolor="white")

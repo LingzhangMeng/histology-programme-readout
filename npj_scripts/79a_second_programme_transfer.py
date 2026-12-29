@@ -8,10 +8,12 @@ adaptation is a programme-specific trick or a general tool. Here the SAME fixed 
 unchanged to `score_immune` (UCell score of PTPRC, C1QA, C1QB, C1QC, CD14, LYZ, TYROBP, FCER1G,
 CD74, AIF1, CTSS — already scored on all five cohorts in 56a/57a/61a/77a):
 
-  zero-shot : KPMP ridge (the canonical baseline), and the other-cohort pooled ridge
-  DAN       : d=256 adapter, λ=1.0, 5-seed ensemble, source = the other cohorts pooled,
-              target = the held-out cohort (unlabeled for the MMD)
-  ceiling   : within-cohort leave-one-donor-out ridge
+  zero-shot : the other-development-cohort pooled ridge; KPMP ridge is also reported for
+              non-KPMP targets
+  DAN       : d=256 adapter, λ=1.0, 5-seed ensemble. Development targets use the other two
+              development cohorts as sources; GSE307817 uses all three development cohorts.
+              Target features are unlabeled for the MMD in every case.
+  reference : within-cohort leave-one-donor-out ridge (leave-one-block-out for GSE307817)
 
 Targets: KPMP, GSE250138, GSE304669 (leave-one-cohort-out) and GSE307817 (external).
 
@@ -49,6 +51,7 @@ from config import BASE, DATA, OBJ, SEED  # noqa: E402
 OUT_T = f"{BASE}/npj_digital_medicine_manuscript/npj_tables"
 OUT_P = f"{BASE}/npj_digital_medicine_manuscript/npj_plots"
 COHORTS = ["KPMP", "GSE250138", "GSE304669", "GSE307817"]
+DEV = COHORTS[:3]
 ALPHAS = np.logspace(-1, 4, 11)
 SEEDS = [0, 1, 2, 3, 4]
 LAM = 1.0
@@ -59,11 +62,13 @@ YCOL = "score_immune"
 def load():
     out = {}
     k = pd.read_csv(f"{OUT_T}/56b_kpmp_tile_index.csv")
-    ks = pd.read_csv(f"{OUT_T}/56a_kpmp_spot_scores.csv")[["gsm", "barcode", YCOL]]
+    ks = pd.read_csv(f"{OUT_T}/56a_kpmp_spot_scores.csv")[["gsm", "barcode", "title", YCOL]]
     k = k.merge(ks, on=["gsm", "barcode"], how="left")
+    kpmp_donor = k.title.astype(str).str.split("/").str[0].str.strip()
+    assert kpmp_donor.nunique() == 22
     out["KPMP"] = dict(E=np.load(f"{OBJ}/GSE183456/feats/phikon_raw.npy").astype(np.float32),
                        y=k[YCOL].to_numpy(float), sample=k.gsm.astype(str).to_numpy(),
-                       donor=k.gsm.astype(str).to_numpy())
+                       donor=kpmp_donor.to_numpy())
     g = pd.read_csv(f"{OUT_T}/57b_gse250138_tile_index.csv")
     gs = pd.read_csv(f"{OUT_T}/57a_gse250138_spot_scores.csv")[["accession", "barcode", YCOL]]
     g = g.merge(gs, on=["accession", "barcode"], how="left")
@@ -149,7 +154,7 @@ def main():
     co = load()
     rows, ps_rows = [], []
     for tgt in COHORTS:
-        src = [c for c in COHORTS if c != tgt]
+        src = [c for c in DEV if c != tgt] if tgt in DEV else DEV
         Xs_all = np.concatenate([co[c]["E"] for c in src])
         ys_all = np.concatenate([co[c]["y"] for c in src])
         s = StandardScaler().fit(Xs_all)
@@ -168,11 +173,12 @@ def main():
             print(f"[79a] {tgt:10s} {name:18s} per-sample {met['spearman_per_sample_median']:+.3f}",
                   flush=True)
 
-        # zero-shot: KPMP ridge and pooled ridge
-        k = co["KPMP"]
-        sk = StandardScaler().fit(k["E"])
-        rk = RidgeCV(alphas=ALPHAS).fit(sk.transform(k["E"]), k["y"])
-        add("zero_shot_kpmp", rk.predict(sk.transform(co[tgt]["E"])))
+        # zero-shot: pooled ridge for every target; KPMP ridge only outside KPMP
+        if tgt != "KPMP":
+            k = co["KPMP"]
+            sk = StandardScaler().fit(k["E"])
+            rk = RidgeCV(alphas=ALPHAS).fit(sk.transform(k["E"]), k["y"])
+            add("zero_shot_kpmp", rk.predict(sk.transform(co[tgt]["E"])))
         rp = RidgeCV(alphas=ALPHAS).fit(s.transform(Xs_all), ys_all)
         add("zero_shot_pooled", rp.predict(s.transform(co[tgt]["E"])))
 
@@ -198,13 +204,13 @@ def main():
     # ---- figure
     _sys.path.insert(0, os.path.expanduser("~/.reasonix/assets/color-panels"))
     from color_panels import CP  # noqa: E402
-    order = ["zero_shot_kpmp", "zero_shot_pooled", "dan_d256_lam1.0_5seed_ens", "within_LODO"]
+    order = ["zero_shot_pooled", "dan_d256_lam1.0_5seed_ens", "within_LODO"]
     fig, ax = plt.subplots(figsize=(9.2, 4.2))
-    w = 0.2
+    w = 0.25
     for i, m in enumerate(order):
         v = [float(df[(df.cohort == c) & (df.model == m)].spearman_per_sample_median.iloc[0])
              for c in COHORTS]
-        ax.bar(np.arange(4) + (i - 1.5) * w, v, width=w, color=CP["jama"][i],
+        ax.bar(np.arange(4) + (i - 1) * w, v, width=w, color=CP["jama"][i],
                label=m.replace("_lam1.0_5seed_ens", " (5-seed ens)"))
     ax.axhline(0.35, color="0.5", ls=":", lw=0.8)
     ax.set_xticks(range(4)); ax.set_xticklabels(COHORTS)

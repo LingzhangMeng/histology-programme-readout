@@ -171,6 +171,7 @@ def main():
         ax[i].set_xticks(FRACS)
         ax[i].legend(fontsize=7, frameon=False)
     ax[0].set_ylabel("per-sample Spearman (4-seed ensemble)")
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/75c_dan_aug_fraction.pdf")
     fig.savefig(f"{OUT_P}/75c_dan_aug_fraction.jpeg", dpi=300, facecolor="white")

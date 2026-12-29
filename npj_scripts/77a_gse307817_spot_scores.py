@@ -15,6 +15,9 @@ Same estimator and QC as 56a/57a/60a/61a (frozen recipe):
 Annotations (GEO series matrix, 2026-12-18):
   * 12 GSMs, 5 blocks: V10S15-103 (4 sections), V42N07-395 (2), V42D20-364 (2), V42N07-339 (2),
     V42N07-399 (2) → donor = block id;
+  2026-12-28: publication Table S1 subsequently verified 12 distinct subjects on these five physical slides;
+  `117a_gse307817_publication_donors.py` supplies the corrected subject map. The original block map below is
+  retained to reproduce frozen outputs, not as the current biological donor annotation.
   * the deposit has NO disease / clinical annotation (only `tissue: Kidney`,
     `source: Nephrectomy|Biopsy`) → disease contrast is not available at sample level.
 

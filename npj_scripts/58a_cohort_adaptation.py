@@ -187,6 +187,7 @@ def main():
     ax[1].set_ylabel("median per-sample Spearman (held-out donor)")
     ax[1].set_title("b  few-shot adaptation")
     ax[1].legend(fontsize=6)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/58a_cohort_adaptation.pdf")
     fig.savefig(f"{OUT_P}/58a_cohort_adaptation.jpeg", dpi=300, facecolor="white")

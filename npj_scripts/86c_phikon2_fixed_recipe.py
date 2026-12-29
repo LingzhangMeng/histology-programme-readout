@@ -128,12 +128,18 @@ def phikon_refs():
 
 def main():
     t0 = time.time()
-    co = load()
+    figure_only = os.environ.get("NPJ_FIGURE_ONLY") == "1"
+    if figure_only:
+        co = {}
+        summ = pd.read_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_summary.csv")
+        ps_all = pd.read_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_perslide.csv")
+    else:
+        co = load()
     fx_ref, ce_ref = phikon_refs()
 
     rows, ps_rows, sum_rows = [], [], []
 
-    for tgt in COHORTS:
+    for tgt in ([] if figure_only else COHORTS):
         src = [c for c in DEV if c != tgt] if tgt in DEV else DEV
         protocol = "leave_one_cohort_out" if tgt in DEV else "pooled_source"
         Xs_all = np.concatenate([co[c]["E"] for c in src])
@@ -216,15 +222,16 @@ def main():
             phikon_ceiling=ce_ref[tgt]))
         print(f"    donor median {d_med:+.3f} · donors>0 {d_pos} (sign p {d_p})", flush=True)
 
-    models = pd.DataFrame(rows)[["cohort", "encoder", "model", "spearman_pooled",
-                                 "spearman_per_sample_median", "spearman_per_donor_median",
-                                 "auc_topquartile_median", "between_sample"]]
-    models.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_models.csv", index=False)
-    ps_all = pd.concat(ps_rows, ignore_index=True)
-    ps_all.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_perslide.csv", index=False)
-    summ = pd.DataFrame(sum_rows)
-    summ.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_summary.csv", index=False)
-    print("\n" + summ.to_string(index=False), flush=True)
+    if not figure_only:
+        models = pd.DataFrame(rows)[["cohort", "encoder", "model", "spearman_pooled",
+                                     "spearman_per_sample_median", "spearman_per_donor_median",
+                                     "auc_topquartile_median", "between_sample"]]
+        models.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_models.csv", index=False)
+        ps_all = pd.concat(ps_rows, ignore_index=True)
+        ps_all.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_perslide.csv", index=False)
+        summ = pd.DataFrame(sum_rows)
+        summ.to_csv(f"{OUT_T}/86c_phikon2_fixed_recipe_summary.csv", index=False)
+        print("\n" + summ.to_string(index=False), flush=True)
 
     # ---------------------------------------------------------------- figure
     FC.journal_style()
@@ -238,7 +245,7 @@ def main():
     FC.bar_line(ax[0], label="0.35")
     ax[0].set_xticks(x)
     ax[0].set_xticklabels(["KPMP", "GSE250138", "GSE304669", "GSE307817", "GSE317226"],
-                          rotation=30, ha="right")
+                          rotation=45, ha="right", rotation_mode="anchor")
     ax[0].set_ylabel("per-slide Spearman (median)")
     ax[0].set_ylim(0, 0.85)
     ax[0].legend(frameon=False, loc="upper left", handlelength=1.0, labelspacing=0.25)
@@ -257,7 +264,7 @@ def main():
     ax[1].axhline(0, color="0.75", lw=0.5, zorder=0)
     ax[1].set_xticks(np.arange(len(COHORTS)))
     ax[1].set_xticklabels(["KPMP", "GSE250138", "GSE304669", "GSE307817", "GSE317226"],
-                          rotation=30, ha="right")
+                          rotation=45, ha="right", rotation_mode="anchor")
     ax[1].set_ylabel("per-slide Spearman (Phikon-v2 recipe)")
     FC.panel(ax[1], "b")
     ax[1].set_title("per-slide, bar = donor median", loc="right", fontsize=6, color="0.35")

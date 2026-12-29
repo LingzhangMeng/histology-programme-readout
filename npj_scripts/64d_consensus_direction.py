@@ -159,6 +159,7 @@ def main():
     ax.set_ylabel("per-sample Spearman (target)")
     ax.set_title("consensus direction from the other two cohorts")
     ax.legend(fontsize=7, frameon=False)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/64d_consensus_direction.pdf")
     fig.savefig(f"{OUT_P}/64d_consensus_direction.jpeg", dpi=300, facecolor="white")

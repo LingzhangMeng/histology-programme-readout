@@ -44,3 +44,39 @@ plt.rcParams.update({
     "mathtext.sf": "Arial",
     "mathtext.default": "regular",
 })
+
+COHORT_LABELS = {
+    "GSE250138": "ANCA",
+    "GSE304669": "Transplant",
+    "GSE307817": "External-1",
+    "GSE317226": "T2D-HD",
+    "GSE206306": "Papilla",
+    "GSE300895": "NS-HD",
+    "GSE211785": "FFPE",
+    "GSE_raw": "ANCA_raw",
+    "GSE_reinhard": "ANCA_reinhard",
+    "GSE2": "ANCA",
+    "GSE3": "Transplant",
+}
+
+
+def relabel_cohorts(fig):
+    import re
+
+    fig.canvas.draw()
+    pattern = re.compile(r"\b(?:" + "|".join(sorted(COHORT_LABELS, key=len, reverse=True)) + r")\b")
+    def replace(text):
+        current = text.get_text()
+        updated = pattern.sub(lambda match: COHORT_LABELS[match.group(0)], current)
+        if updated != current:
+            text.set_text(updated)
+
+    for text in fig.findobj(matplotlib.text.Text):
+        replace(text)
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            labels = [tick.get_text() for tick in axis.get_ticklabels()]
+            updated = [pattern.sub(lambda match: COHORT_LABELS[match.group(0)], label)
+                       for label in labels]
+            if updated != labels:
+                axis.set_ticklabels(updated)

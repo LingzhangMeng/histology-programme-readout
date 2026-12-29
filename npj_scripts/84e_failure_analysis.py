@@ -241,7 +241,8 @@ def main():
     FC.bar_line(ax[0], label="0.35")
     ax[0].axhline(0, color="0.8", lw=0.5, zorder=0)
     ax[0].set_xticks(range(len(COHORTS)))
-    ax[0].set_xticklabels([SHORT[c] for c in COHORTS], rotation=30, ha="right", fontsize=5.6)
+    ax[0].set_xticklabels([SHORT[c] for c in COHORTS], rotation=45, ha="right",
+                          rotation_mode="anchor", fontsize=5.6)
     ax[0].set_ylabel("per-slide Spearman")
     ax[0].set_title("per-slide, bar = cohort median", loc="right", fontsize=5.8, color="0.35")
     FC.panel(ax[0], "a", x=-0.16, y=1.10, size=8.0)
@@ -280,10 +281,10 @@ def main():
     ax[2].axhline(0.5, color="0.75", ls=":", lw=0.7, zorder=0)
     ax[2].set_ylim(-0.03, 1.03)
     ax[2].set_xticks(np.arange(len(pv)))
-    ax[2].set_xticklabels(labs, rotation=35, ha="right", fontsize=5.2)
+    ax[2].set_xticklabels(labs, rotation=45, ha="right", rotation_mode="anchor", fontsize=5.2)
     ax[2].set_ylabel("within-cohort percentile", fontsize=6)
     ax[2].set_title("the two headline slides", loc="right", fontsize=5.8, color="0.35")
-    ax[2].legend(frameon=False, fontsize=4.8, handletextpad=0.2, borderpad=0.1,
+    ax[2].legend(frameon=False, fontsize=5.2, handletextpad=0.2, borderpad=0.1,
                  labelspacing=0.2, loc="lower right")
     FC.panel(ax[2], "c", x=-0.34, y=1.10, size=8.0)
     fig.subplots_adjust(left=0.065, right=0.995, bottom=0.235, top=0.87)

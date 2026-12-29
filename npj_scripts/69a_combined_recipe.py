@@ -316,6 +316,7 @@ def main():
     ax.set_ylabel("per-sample Spearman (held-out cohort)")
     ax.set_title("69a — combined recipe: stain aug + pooling + DANN (max over lambda)")
     ax.legend(fontsize=7, frameon=False)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/69a_combined_recipe.pdf")
     fig.savefig(f"{OUT_P}/69a_combined_recipe.jpeg", dpi=300, facecolor="white")

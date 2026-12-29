@@ -13,7 +13,12 @@ tables already on disk:
   * hierarchical bootstrap 95 % CI of the donor-level median (resample donors, then slides
     within donor — the donor is the resampling unit);
   * the between-donor share of slide-level variance (one-way ANOVA ICC) where donors have > 1 slide;
-  * GSE307817 paired zero-shot vs fixed-recipe contrast at the donor (block) level.
+  * GSE307817 paired zero-shot/pooled-ridge vs fixed-recipe contrasts at the donor (block) level.
+
+2026-12-28 publication update: Table S1 verifies 12 distinct FFPE subjects on the five physical slides.
+`117a_gse307817_publication_donors.py` now provides the subject-level analysis and retains this script's
+five-block results as a cluster sensitivity. The present script and historical tables are unchanged for
+reproducibility; its GSE307817 "donor" fields are physical slide-block labels.
 
 2026-12-22 fold-in (88a-90b): the SAME donor-level treatment is applied to the four new cohorts
 (GSE273978, GSE308511, GSE206306, GSE300895) from the fixed-recipe per-sample Spearman of 90b.
@@ -134,8 +139,8 @@ def hier_boot(g, n=N_BOOT, seed=SEED):
     med = np.empty(n)
     for i in range(n):
         pick = rng.integers(0, k, k)
-        med[i] = np.median(np.concatenate([rng.choice(by[j], len(by[j]), replace=True)
-                                           for j in pick]))
+        donor_means = [np.mean(rng.choice(by[j], len(by[j]), replace=True)) for j in pick]
+        med[i] = np.median(donor_means)
     return float(np.percentile(med, 2.5)), float(np.percentile(med, 97.5))
 
 
@@ -198,20 +203,30 @@ def main():
 
     p7 = pd.read_csv(f"{OUT_T}/77d_gse307817_validation_persample.csv")
     w = pd.read_csv(f"{OUT_T}/77b_gse307817_tile_index.csv")[["accession", "donor"]].drop_duplicates()
-    piv = (p7[p7.model.isin(["zero_shot_kpmp", "dan_d256"])]
-           .merge(w, left_on="sample", right_on="accession", how="left")
-           .pivot_table(index=["donor", "sample"], columns="model", values="spearman")
-           .groupby("donor").mean())
-    diff = piv["dan_d256"] - piv["zero_shot_kpmp"]
-    print(f"\nGSE307817 paired at donor (block) level, n = {len(diff)} blocks")
-    print(pd.concat([piv.round(3), diff.round(3).rename("delta")], axis=1).to_string())
-    sp = stats.binomtest(int((diff > 0).sum()), len(diff), 0.5, alternative="greater").pvalue
-    print(f"blocks improved {(diff > 0).sum()}/{len(diff)} · sign p = {sp:.4f}"
-          f" · median delta {diff.median():+.3f}")
-    (pd.concat([piv.round(4), diff.round(4).rename("delta")], axis=1)
-     .reset_index().assign(sign_p_donor_blocks=round(float(sp), 4),
-                           median_delta=round(float(diff.median()), 4))
-     .to_csv(f"{OUT_T}/84a_donor_level_paired_gse307817.csv", index=False))
+    pair_tables = {}
+    for comparator in ["zero_shot_kpmp", "zero_shot_pooled"]:
+        piv = (p7[p7.model.isin([comparator, "dan_d256"])]
+               .merge(w, left_on="sample", right_on="accession", how="left")
+               .pivot_table(index=["donor", "sample"], columns="model", values="spearman")
+               .groupby("donor").mean())
+        diff = piv["dan_d256"] - piv[comparator]
+        print(f"\nGSE307817 {comparator} paired at donor (block) level, n = {len(diff)} blocks")
+        print(pd.concat([piv.round(3), diff.round(3).rename("delta")], axis=1).to_string())
+        sp = stats.binomtest(int((diff > 0).sum()), len(diff), 0.5, alternative="greater").pvalue
+        print(f"blocks improved {(diff > 0).sum()}/{len(diff)} · sign p = {sp:.4f}"
+              f" · median delta {diff.median():+.3f}")
+        pair_tables[comparator] = (pd.concat([piv.round(4), diff.round(4).rename("delta")], axis=1)
+                                   .reset_index())
+        pair_tables[comparator]["sign_p_donor_blocks"] = float(sp)
+        pair_tables[comparator]["median_delta"] = round(float(diff.median()), 4)
+
+    paired = pair_tables["zero_shot_kpmp"]
+    pooled = pair_tables["zero_shot_pooled"][["donor", "zero_shot_pooled", "delta",
+                                               "sign_p_donor_blocks", "median_delta"]]
+    pooled.columns = ["donor", "zero_shot_pooled", "delta_pooled",
+                      "sign_p_donor_blocks_pooled", "median_delta_pooled"]
+    paired.merge(pooled, on="donor", validate="one_to_one").to_csv(
+        f"{OUT_T}/84a_donor_level_paired_gse307817.csv", index=False)
 
 
 if __name__ == "__main__":

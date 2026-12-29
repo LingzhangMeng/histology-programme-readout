@@ -171,6 +171,7 @@ def main():
     ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=7)
     ax.set_ylabel("per-sample Spearman")
     ax.set_title("75b — single-source DAN and source averaging")
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/75b_dan_single_source.pdf")
     fig.savefig(f"{OUT_P}/75b_dan_single_source.jpeg", dpi=300, facecolor="white")

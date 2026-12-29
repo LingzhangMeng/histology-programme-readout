@@ -1,0 +1,3 @@
+cohort,disease,n_sections,n_donors,n_spots,fixed_dan_median,pooled_ridge_median,within_reference_median,dan_minus_ridge_median,n_positive,exact_one_sided_sign_p,bootstrap_ci_lo,bootstrap_ci_hi,split_half_r_median,feasibility_quadrant,evidence_status
+GSE333529,LN,4,4,3399,0.5165853692337317,0.4786967813129153,0.7158411055644993,0.0378885879208163,3,0.3125,-0.2195358240301614,0.173680364810369,0.950875228586789,reference_high_dan_high,prospective_single_cohort_concordant_not_full_validation
+GSE226533,AKI,2,2,7972,0.2920043858202863,0.2749194097782238,0.4497792438952862,0.0170849760420625,1,0.75,-0.0584743669405148,0.0926443190246398,0.7157428718357423,reference_high_dan_low,prospective_two_donor_descriptive

@@ -8,8 +8,8 @@ read a pre-declared, cross-species conserved 760-gene kidney-injury programme fr
 does that readout travel to a new cohort **without labels**; and, if it does not, which
 interventions make it travel. It contains the complete pipeline — spot scoring, tile cutting,
 embedding, ~20 baseline and adaptation experiments, a fixed domain-adaptation recipe, per-slide
-and donor-level evaluation, calibration and failure analysis — over **11 public spatial
-transcriptomics datasets (7 human, 4 mouse)**, plus the derived tables and the figure scripts.
+and donor-level evaluation, calibration and failure analysis — over **10 public human spatial
+transcriptomics datasets**, plus the derived tables and the figure scripts.
 
 ---
 
@@ -25,7 +25,7 @@ npj_scripts/           the pipeline, in numbered order (see "Pipeline")
 Tables/
   31c_conserved_program.csv   the 760-gene programme (466 up / 294 down) — the prediction target
   31a_orthologs.tsv           human → mouse ortholog map (mouse cohorts)
-supplementary_data/   30 summary tables (CSV) + INDEX.md — per-slide, per-donor and sweep summaries
+supplementary_data/   54 human-only summary tables (CSV) + INDEX.md — per-section, donor/subject and prospective summaries
 docs/FIGURE_MAP.md    every figure panel → the result table it plots
 README.md  LICENSE  CITATION.cff  requirements.txt  .gitignore  ZENODO_UPLOAD.md
 ```
@@ -41,12 +41,11 @@ All raw data are public on NCBI GEO and are **not** re-hosted here.
 | GSE304669 | human | Visium | development cohort |
 | GSE307817 | human | Visium | held-out validation cohort |
 | GSE317226 | human | Visium HD | held-out validation, second platform |
-| GSE206306 | human | Visium HD | further cohort (capture units pool two donor kidneys) |
+| GSE206306 | human | Visium | further cohort (one capture unit pools two donor kidneys) |
 | GSE300895 | human | Visium HD | further cohort |
-| GSE322686 | mouse | Visium | cross-species arm (lymph node) |
-| GSE273978 | mouse | Visium | further cohort |
-| GSE308511 | mouse | Visium | further cohort |
-| GSE200115 | mouse | Visium | further cohort (no H&E coordinates → scores only) |
+| GSE211785 | human | Visium | independent boundary cohort (13 image-paired donors) |
+| GSE333529 | human | Visium CytAssist | prospective four-donor lupus-nephritis evaluation |
+| GSE226533 | human | Visium | prospective two-donor AKI evaluation |
 
 The datasets supply a spatial transcriptomics matrix plus an H&E image per section; everything
 else (scores, tiles, embeddings, predictions) is derived here.
@@ -80,7 +79,7 @@ else (scores, tiles, embeddings, predictions) is derived here.
   30 epochs, batch 1024, seeds 0–4; (iv) predictions averaged over the five seeds. Source =
   KPMP + GSE250138 + GSE304669; **target labels are never used**.
 * **Comparators** — zero-shot RidgeCV (α ∈ logspace(−1, 4, 11)) on raw Phikon features;
-  within-cohort leave-one-donor-out ridge (the ceiling); pooling across cohorts; ComBat on
+  within-cohort leave-one-donor-out ridge (an empirical reference); pooling across cohorts; ComBat on
   embeddings; stain augmentation; a DANN adapter; a nuclei-morphology baseline; unsupervised
   adaptation on the unlabelled target; the standard UDA suite (DAN, DeepCORAL, WDGRL, optimal
   transport); nine adapter variants and ensembles; a second foundation model (Phikon-v2); a
@@ -96,10 +95,10 @@ else (scores, tiles, embeddings, predictions) is derived here.
 * **Nesting**: slides are nested in donors, so the headline evidence is also derived at the donor
   level (a donor's value = the mean of its slides; donor medians, exact sign tests, a hierarchical
   bootstrap resampling donors then slides; the between-donor share of slide-level variance).
-* **Pass bar**: 0.35, pre-declared, equal to 36–38 % of the label-reliability ceiling
+* **Pass bar**: 0.35, pre-declared, equal to 36–38 % of the count-thinning reference
   (split-half reliability, √rel).
-* **Nulls**: within-section label shuffle (200 permutations); bootstrap CIs from 10,000 resamples
-  of slides.
+* **Nulls**: within-section marginal label shuffle (200 permutations; not a spatial null); bootstrap
+  CIs use 10,000 resamples of sections.
 
 ## Pipeline
 
@@ -114,9 +113,11 @@ prefix, so any table or figure can be traced back to one script.
 | **3 · the problem** | `56c–56g 57c 57d 58a 58b 59b 61c 61d 62b` | baselines (ResNet-18, colour, nuclei), zero-shot transfer, the cohort gap, colour-blind controls |
 | **4 · remedies** | `64a–64d 65a 66a 67a 68a 69a 70a 71a 72a 73a 73b 74a 74b 75a 75b 75c 76a 76b` | every remedy family, the UDA suite, adapter variants, λ and seed robustness, label reliability, occlusion |
 | **5 · the fixed recipe** | `77d 77e 78a 78b 79a 80a 81a 84a 84b 84c 84d 84e 84f` | the recipe, external validation, donor-level inference, calibration, failure analysis, label cost |
-| **6 · scope** | `86b–86g 88d 88e 89a 90a 90b 91a` | second encoder (Phikon-v2), a second programme, cross-species, four further cohorts |
+| **6 · scope** | `86b–86g 88d 88e 89a 90a 90b 91a` | second encoder (Phikon-v2), a second programme and later human cohorts |
 | **7 · figures & tables** | `82a–82f 85a 92a 93a 94a 95a` | figure composition, supplementary assembly, reference formatting |
-| **number check** | `84c_draft_number_check.py` | ties every number quoted in the text to its source table |
+| **8 · independent extension** | `96a 96b 97a 98a–98d 100a 101a–101d 102a 102b` | GEO discovery/retrieval, development-only tuning, external validation and spatial/rank-aligned candidate evaluation |
+| **9 · prospective and P0 integration** | `104a–126a` | feasibility, prospective LN/AKI evaluation, subject correction, clinical extension, cohort search, source integration, planning-only power analysis and metadata-only supplement gating |
+| **number check** | `84c_draft_number_check.py` | checks 253 registered quantitative claims in both manuscript sources; direct prose and figure inspection remains separate |
 
 ## Quick start
 
@@ -152,11 +153,12 @@ Pins are in `requirements.txt`. The scripts pick their device themselves; no CUD
 
 ## What is, and is not, in this repository
 
-* **In**: all analysis code, the 760-gene programme and its ortholog map, the 30 summary tables
-  (`supplementary_data/`), the figure map.
-* **On Zenodo** (built from the working copy, see `ZENODO_UPLOAD.md`): the full derived-table
-  dump (154 CSV: per-spot scores, tile indices and geometry, every internal sweep, the master
-  results table) and the figures (vector PDF + 300-dpi JPEG).
+* **In**: all analysis code, the 760-gene programme and its ortholog map, the 54 human-only summary
+  tables (`supplementary_data/`), the figure map.
+* **For the separate Zenodo data/figure deposit** (built from the working copy, see
+  `ZENODO_UPLOAD.md`): the full derived-table dump (316 files: per-spot scores, tile indices and
+  geometry, every internal sweep, the master results table) and the figures (vector PDF +
+  300-dpi JPEG). This deposit and its DOI are still pending.
 * **Not deposited**: the frozen-embedding and tile arrays (`npj_obj/`, ≈ 45 GB). They are
   regenerated deterministically from the public GEO data by the `*b_*tiles`, `*c_*embeddings`
   and `90a` scripts (seed 0); plan for on the order of a day of GPU time on one workstation.
@@ -174,6 +176,8 @@ Pins are in `requirements.txt`. The scripts pick their device themselves; no CUD
 ## License and contact
 
 * Code: MIT (`LICENSE`). Derived tables: CC-BY 4.0.
+* Code archive: [Zenodo concept DOI 10.5281/zenodo.25560752](https://doi.org/10.5281/zenodo.25560752);
+  the archived release is [10.5281/zenodo.25560753](https://doi.org/10.5281/zenodo.25560753).
 * Correspondence: Prof. Dr. rer. nat. Lingzhang Meng — Research Center for Medical Big Data and
   Artificial Intelligence, The People's Hospital of Guangxi Zhuang Autonomous Region (Guangxi
   Academy of Medical Sciences), Nanning, China — `lzmeng@gxams.org.cn` — ORCID 0009-0005-4155-192X

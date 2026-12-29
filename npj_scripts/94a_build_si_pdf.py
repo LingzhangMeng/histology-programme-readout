@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-94a_build_si_pdf.py — the Supplementary Information PDF for the 6-figure SI.
+94a_build_si_pdf.py — the Supplementary Information PDF for the 4-figure SI.
 
 `85a_supplementary_information.pdf` still carries the old 47 individual SI figures (S1-S47).
 After the trim to 4 combined SI figures (2026-12-22, duplication-pruned) the manuscript cites
 S1-S4; this script builds the matching single merged SI PDF:
 
     npj_submission/Supplementary_Information_S1-S4.pdf
-        page 1   cover: title, the four Supplementary Figures with their titles, the 30
-                 Supplementary Data tables (T-number -> file -> contents), notes
-        page 2-5 the four combined SI figures (vector, copied from
+        cover    title, the four Supplementary Figures with their titles, the 54
+                 human-only Supplementary Data tables (T-number -> file -> contents), notes
+        following pages: the four combined SI figures (vector, copied from
                  `2026.12.22_manuscript/figures/supplementary/SupplementaryFigure_S*.pdf`)
 
 Env : /home/meng/envs/spatial/bin/python (PyMuPDF).
@@ -19,6 +19,7 @@ from __future__ import annotations
 import ast
 import os
 import sys
+import textwrap
 
 import pymupdf
 
@@ -51,10 +52,11 @@ def main():
     y = M
     cover.insert_text((M, y + 12), "Supplementary Information", fontsize=16,
                       fontname="arialbd", fontfile=ARIAL_B); y += 24
-    cover.insert_text((M, y + 11), "A histology foundation model reads a conserved kidney-injury "
-                      "programme across cohorts only after", fontsize=10, fontname="arial", fontfile=ARIAL)
+    cover.insert_text((M, y + 11), "Matched evaluation of transductive deep adaptation networks",
+                      fontsize=10, fontname="arial", fontfile=ARIAL)
     y += 13
-    cover.insert_text((M, y + 11), "domain adaptation", fontsize=10, fontname="arial", fontfile=ARIAL)
+    cover.insert_text((M, y + 11), "for cross cohort kidney histology programme readout", fontsize=10,
+                      fontname="arial", fontfile=ARIAL)
     y += 26
     cover.insert_text((M, y + 10), "Supplementary Figures", fontsize=11,
                       fontname="arialbd", fontfile=ARIAL_B); y += 16
@@ -65,12 +67,17 @@ def main():
     y += 10
     cover.insert_text((M, y + 10), "Supplementary Data (files delivered separately as CSV)",
                       fontsize=11, fontname="arialbd", fontfile=ARIAL_B); y += 16
+    def write_wrapped(text, width, fontsize):
+        nonlocal cover, y
+        for part in textwrap.wrap(text, width=width, break_long_words=True):
+            if y > H - 60:
+                cover = doc.new_page(width=W, height=H); y = M
+            cover.insert_text((M, y + 9), part, fontsize=fontsize, fontname="arial", fontfile=ARIAL)
+            y += 11
+
     for tnum, fn, desc in tabs:
         line = f"Supplementary Data {tnum[1:]}  |  {desc}  ({tnum}_{fn})"
-        if y > H - 60:
-            cover = doc.new_page(width=W, height=H); y = M
-        cover.insert_text((M, y + 9), line[:118], fontsize=7.2, fontname="arial", fontfile=ARIAL)
-        y += 11
+        write_wrapped(line, 118, 7.2)
     y += 12
     if y > H - 60:
         cover = doc.new_page(width=W, height=H); y = M
@@ -79,12 +86,11 @@ def main():
         "Each Supplementary Figure is one page composed from the vector source figures of the analysis diagnostics.",
         "Panel letters a), b), c) ... are added at the top-left of each panel; the panels keep their internal sub-panel letters.",
         "All figures are vector PDF; the figures are also supplied as individual files under figures/supplementary/.",
-        "Figures were not edited after submission; no Supplementary Methods are included (all Methods are in the main text).",
+        "Figures and captions were rebuilt from the current evidence-reviewed revision; no Supplementary Methods are included (all Methods are in the main text).",
     ]:
-        cover.insert_text((M, y + 9), note[:128], fontsize=7.5, fontname="arial", fontfile=ARIAL)
-        y += 11
+        write_wrapped(note, 128, 7.5)
 
-    # the six combined SI figures (vector)
+    # the four combined SI figures (vector)
     for label, title, stems in groups:
         f = [p for p in os.listdir(FIGDIR) if p.startswith(f"SupplementaryFigure_{label}_") and p.endswith(".pdf")]
         assert len(f) == 1, (label, f)

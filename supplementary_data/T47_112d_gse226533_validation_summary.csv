@@ -1,0 +1,5 @@
+n_samples,n_donors,spearman_pooled,spearman_per_sample_median,spearman_per_donor_median,auc_topquartile_median,between_sample,model,model_label,endpoint_status
+2,2,0.11233469419509817,0.1707846222816408,0.1707846222816408,0.6263042802082054,,zero_shot_kpmp,KPMP ridge,frozen_external_two_donor_descriptive
+2,2,0.27930668494857974,0.2749194097782238,0.2749194097782238,0.6807436459116688,,zero_shot_pooled,pooled ridge,frozen_external_two_donor_descriptive
+2,2,0.3047595375429628,0.29200438582028637,0.29200438582028637,0.7139359913108363,,dan_fixed_d256_lam1,fixed DAN,frozen_external_two_donor_descriptive
+2,2,0.4101647025303297,0.44977924389528623,0.44977924389528623,0.7824443269966095,,within_LODO,within reference,frozen_external_two_donor_descriptive

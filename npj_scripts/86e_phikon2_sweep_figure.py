@@ -46,7 +46,7 @@ def main():
         for i, d in enumerate(WIDTHS):
             for j, lam in enumerate(LAMS):
                 v = g.loc[d, lam]
-                ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=4.6,
+                ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=5.2,
                         color="white" if v > (vmin + vmax) / 2 else "black",
                         fontweight="bold" if v >= BAR else "normal")
         ax.set_xticks(range(len(LAMS)))

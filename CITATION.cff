@@ -12,6 +12,7 @@ authors:
     email: lzmeng@gxams.org.cn
 license: MIT
 version: "1.0.0"
+doi: "10.5281/zenodo.25560752"
 keywords:
   - computational pathology
   - foundation model
@@ -23,15 +24,27 @@ repository-code: "https://github.com/LingzhangMeng/histology-programme-readout"
 preferred-citation:
   type: article
   title: >-
-    A histology foundation model reads a conserved kidney injury programme across cohorts only
-    after domain adaptation
+    Matched evaluation of transductive deep adaptation networks for cross cohort kidney histology
+    programme readout
   authors:
     - family-names: Meng
       given-names: Lingzhang
       orcid: "https://orcid.org/0009-0005-4155-192X"
+    - family-names: Ma
+      given-names: Jing
+      orcid: "https://orcid.org/0000-0002-8329-8994"
+    - family-names: Yang
+      given-names: Mingyue
+      orcid: "https://orcid.org/0009-0002-3418-0313"
+    - family-names: Chen
+      given-names: Wan
+      orcid: "https://orcid.org/0000-0003-4417-8030"
     - family-names: Ye
-      given-names: Kai
+      given-names: Kun
       orcid: "https://orcid.org/0009-0006-8209-1090"
+    - family-names: Huang
+      given-names: Peng
+      orcid: "https://orcid.org/0009-0005-4721-4588"
   year: 2026
   publisher:
     name: "npj Digital Medicine (submitted)"

@@ -1,0 +1,4 @@
+cohort,model,analysis_unit_status,n_units,spearman_per_sample_median,spearman_pooled
+GSE211785,pooled_ridge,human_donor,13,-0.001058631026955,0.1972707644828223
+GSE211785,spatial_rank_candidate,human_donor,13,0.0078536668219145,-0.0400201574297156
+GSE211785,original_dan,human_donor,13,0.0034616781050627,-0.0002340887951829

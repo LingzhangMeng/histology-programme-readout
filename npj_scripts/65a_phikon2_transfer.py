@@ -202,10 +202,12 @@ def main():
     ax[1].axhline(0, color="k", lw=0.5)
     ax[1].axhline(0.35, color="0.55", ls=":", lw=0.8)
     ax[1].set_xticks(np.arange(len(pairs)))
-    ax[1].set_xticklabels([f"{a[:4]}→{b[:4]}" for a, b in pairs], rotation=30, fontsize=7)
+    ax[1].set_xticklabels([f"{a[:4]}→{b[:4]}" for a, b in pairs], rotation=45, ha="right",
+                          rotation_mode="anchor", fontsize=7)
     ax[1].set_ylabel("zero-shot per-sample Spearman")
     ax[1].set_title("b  cross-cohort zero-shot")
     ax[1].legend(fontsize=7, frameon=False)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/65a_phikon2_transfer.pdf")
     fig.savefig(f"{OUT_P}/65a_phikon2_transfer.jpeg", dpi=300, facecolor="white")

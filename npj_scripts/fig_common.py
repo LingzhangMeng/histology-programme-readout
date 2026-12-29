@@ -42,10 +42,11 @@ BAR = 0.35           # the pre-declared pass bar (76b)
 BAR_COL = "0.45"
 
 # --- one colour per cohort (fixed across all five figures) -----------------
-COHORT_ORDER = ["KPMP", "GSE250138", "GSE304669", "GSE307817", "GSE322686"]
+COHORT_ORDER = ["KPMP", "GSE250138", "GSE304669", "GSE307817"]
 COH_COL = {c: CP["jama"][i] for i, c in enumerate(COHORT_ORDER)}
-COH_LAB = {"KPMP": "KPMP", "GSE250138": "GSE250138", "GSE304669": "GSE304669",
-           "GSE307817": "GSE307817", "GSE322686": "GSE322686 (mouse)"}
+COH_LAB = {"KPMP": "KPMP", "GSE250138": "ANCA", "GSE304669": "Transplant",
+           "GSE307817": "External-1", "GSE317226": "T2D-HD", "GSE206306": "Papilla",
+           "GSE300895": "NS-HD", "GSE211785": "FFPE"}
 
 # --- one colour per model family ------------------------------------------
 M_ZERO = "0.62"                 # zero-shot baseline (grey)
@@ -112,8 +113,16 @@ def nice_axes(ax, left=True, bottom=True):
     return ax
 
 
-def save(fig, stem, tight=True):
+def save(fig, stem, tight=True, title=None):
     """Verify the double-column width, then write the vector PDF + the 300-dpi JPEG."""
+    figure_style.relabel_cohorts(fig)
+    if title:
+        width, height = fig.get_size_inches()
+        fig.set_size_inches(width, height + 0.65)
+        top = getattr(fig.subplotpars, "top", None)
+        if top is not None:
+            fig.subplots_adjust(top=top - 0.06)
+        fig.suptitle(title, x=0.085, y=0.985, ha="left", fontsize=8.2, fontweight="bold")
     if tight:
         fig.tight_layout()
     w, h = fig.get_size_inches()

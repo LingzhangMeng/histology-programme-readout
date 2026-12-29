@@ -5,8 +5,8 @@ Companion to the npj Digital Medicine submission. Two different jobs:
 | | **GitHub** (this folder) | **Zenodo** (DOI, archival) |
 |---|---|---|
 | purpose | living code + small shareable tables | citable, versioned record of exactly what the paper used |
-| contents | `npj_scripts/` (the 97-script pipeline), the 760-gene programme, the 30 Supplementary Data files, figure map | the derived-table dump (154 CSV, ~67 MB) + a snapshot of this repository + the figures |
-| size | 1.6 MB | ~20 MB (zipped) |
+| contents | `npj_scripts/` (the numbered public pipeline), the 760-gene programme, the 54 human-only Supplementary Data files, figure map | the derived-table dump (316 files) + a snapshot of this repository + the figures |
+| size | current working package | ~41.4 MB (derived-table zip) + ~14.3 MB (figure zip) |
 | who cites it | Code availability (URL) | Data availability + Code availability (DOI) |
 
 ---
@@ -29,7 +29,7 @@ git tag -a v1.0.0 -m "v1.0.0" && git push origin v1.0.0
 `npj_scripts/`, `Tables/`, `supplementary_data/`, `docs/`, this file.
 
 **NOT in GitHub** (deliberately): the 45 GB frozen-embedding / tile arrays (`npj_obj/`), the
-67 MB derived-table dump (Zenodo), the manuscript documents (`npj_docs/`).
+derived-table dump (Zenodo), the manuscript documents (`npj_docs/`).
 
 **Before pushing**, check the one remaining personal item: the license holder (currently
 "Lingzhang Meng"). The repository name is confirmed: `histology-programme-readout`.
@@ -49,33 +49,39 @@ repository ON → then, on GitHub, create a **Release** from the `v1.0.0` tag. Z
 tarball and issues a DOI (e.g. `10.5281/zenodo.XXXXXXX`). Use the **concept DOI** in the paper so
 it always resolves to the latest version.
 
-### 2b · Derived tables + figures (manual upload, ~20 MB)
+**Completed:** the code archive is **10.5281/zenodo.25560752** (concept DOI; use this in the
+paper). The archived release is **10.5281/zenodo.25560753** (version DOI). Both were verified
+through DataCite on 2026-12-23. The archiving GitHub release is `histology-programme-readout`;
+it and the package tag `v1.0.0` both point to commit `69f708d`.
+
+### 2b · Derived tables + figures (manual upload, ~56 MB)
 
 Build the bundle (already prepared in `../zenodo/`, see below), then *New upload* on Zenodo:
 
-- **file** `npjdm_derived_tables_v1.0.0.zip` — all 154 files of `npj_tables/` (per-spot
+- **file** `npjdm_derived_tables_v1.0.0.zip` — all 316 files of `npj_tables/` (per-spot
   programme scores, tile indices and geometry, every summary/sweep, the master results table
   and the 84c number-check table)
 - **file** `npjdm_figures_v1.0.0.zip` — the 6 main figures + 4 combined SI figures (vector PDF
   and 300-dpi JPEG)
 
-**Title**: *Derived tables and figures — A histology foundation model reads a conserved kidney
-injury programme across cohorts only after domain adaptation*
+**Title**: *Derived tables and figures — Matched evaluation of transductive deep adaptation
+networks for cross cohort kidney histology programme readout*
 
 **Description** (paste, then fill the DOI):
 
-> Derived tables and figures for the npj Digital Medicine manuscript "A histology foundation
-> model reads a conserved kidney injury programme across cohorts only after domain adaptation".
+> Derived tables and figures for the npj Digital Medicine manuscript "Matched evaluation of
+> transductive deep adaptation networks for cross cohort kidney histology programme readout".
 >
-> All 154 derived CSV tables (per-spot programme scores, tile indices and geometry, per-slide
-> and donor-level results, the master results table, the 84c number-check table) and the six
+> All 316 derived files (per-spot programme scores, tile indices and geometry, donor/subject-level
+> and prospective results, the master results table, the 84c number-check table) and the six
 > main / four supplementary figures (vector PDF + 300-dpi JPEG).
 >
-> Raw data are public on NCBI GEO: GSE183456 (KPMP), GSE250138, GSE304669, GSE307817,
-> GSE317226, GSE206306, GSE300895 (human); GSE322686, GSE273978, GSE308511, GSE200115 (mouse).
+> The manuscript's raw data are ten public human NCBI GEO series: GSE183456 (KPMP), GSE250138,
+> GSE304669, GSE307817, GSE317226, GSE206306, GSE300895, GSE211785, GSE333529 and GSE226533.
 > Analysis code: https://github.com/LingzhangMeng/histology-programme-readout
-> (archived: DOI …). Frozen-embedding arrays (~45 GB) are not deposited; they are regenerated
-> deterministically from the public tile data by the archived scripts (seed 0).
+> (archived: https://doi.org/10.5281/zenodo.25560752). Frozen-embedding arrays (~45 GB) are not
+> deposited; they are regenerated deterministically from the public tile data by the archived scripts
+> (seed 0).
 >
 > License: CC-BY 4.0. Contact: lzmeng@gxams.org.cn
 
@@ -89,27 +95,28 @@ spatial transcriptomics, H&E, benchmark.
 **Data availability**
 
 > All datasets analysed here are publicly available from NCBI GEO: GSE183456 (KPMP), GSE250138,
-> GSE304669, GSE307817, GSE317226, GSE206306 and GSE300895 (human), and GSE322686, GSE273978,
-> GSE308511 and GSE200115 (mouse). Derived tables — spot scores, tile indices and geometry,
-> per-slide and donor-level results, the master results table and the number-check table — are
-> provided as **Supplementary Data 1–30** (CSV) and archived on Zenodo
+> GSE304669, GSE307817, GSE317226, GSE206306, GSE300895, GSE211785, GSE333529 and GSE226533.
+> Derived tables — spot scores, tile indices and geometry, per-section and donor/subject-level results,
+> prospective feasibility tables, the master results table and the number-check table — are provided as
+> **Supplementary Data 1–54** (CSV) and archived on Zenodo
 > (https://doi.org/10.5281/zenodo.XXXXXXX). Frozen-embedding arrays (~45 GB) are not deposited;
 > they are regenerated deterministically from the public tile data by the archived scripts
 > (seed 0).
 
 **Code availability**
 
-> The analysis code (97 scripts in numbered pipeline order, including the number-check script
+> The analysis code (in numbered pipeline order, including the number-check script
 > that ties every quoted number to its source table, `84c_draft_number_check.py`, and the six
 > figure scripts `82a`–`82f`) is at
 > https://github.com/LingzhangMeng/histology-programme-readout and archived on Zenodo
-> (https://doi.org/10.5281/zenodo.YYYYYYY). The scoring toolkit is published at
+> (https://doi.org/10.5281/zenodo.25560752). The scoring toolkit is published at
 > https://github.com/LingzhangMeng/pyomnikit and https://github.com/LingzhangMeng/omnikit.
 
 ## 4 · Checklist before the DOI is inserted
 
-- [ ] `github/` pushed; `v1.0.0` tag created; Zenodo–GitHub integration ON
+- [x] `github/` pushed; `v1.0.0` tag created; Zenodo–GitHub integration ON
 - [ ] derived-table zip + figure zip uploaded to Zenodo; CC-BY 4.0 selected
-- [ ] concept DOI recorded here and in the manuscript (both statements)
-- [ ] `CITATION.cff` updated with the final DOI and author list
+- [x] code concept DOI recorded here, in both manuscript Code availability statements and in `CITATION.cff`
+- [ ] data concept DOI recorded here and in both manuscript Data availability statements
+- [x] `CITATION.cff` updated with the code DOI and the six-author manuscript byline
 - [ ] the two URLs in the manuscript match the repository that was actually created

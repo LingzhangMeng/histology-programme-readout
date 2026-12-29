@@ -219,7 +219,7 @@ def main():
         a.set_xlim(-lim, lim)
         a.set_ylim(-lim, lim)
         a.set_title(NICE[c], loc="center", fontsize=6.2)
-        a.text(0.03, 0.97, f"slope {panels[c]['slope']:.2f}\nR$^2$ {panels[c]['r2']:.2f}",
+        a.text(0.03, 0.97, f"slope {panels[c]['slope']:.2f}\nR² {panels[c]['r2']:.2f}",
                transform=a.transAxes, va="top", ha="left", fontsize=5.4, color="0.25")
         if i == 0:
             a.set_ylabel("observed (slide-centred)")

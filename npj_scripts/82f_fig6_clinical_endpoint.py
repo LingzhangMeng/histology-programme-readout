@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-82f_fig6_clinical_endpoint.py — Figure 6: the participant-level clinical anchor.
+82f_fig6_clinical_endpoint.py — Figure 6: exploratory participant-level clinical associations.
 
 Every number is read from an npj_tables CSV (86f_kpmp_clinical_donor_table.csv,
 86f_kpmp_clinical_association.csv); the panel statistics are quoted from the association table,
@@ -52,10 +52,10 @@ def main():
             gg = s[s.geo_disease == g]
             aa.scatter(gg.egfr, gg[v], s=17, color=col[g], linewidths=0, label=g, zorder=3)
         r = a.loc[key]
-        aa.set_xlabel("baseline eGFR (ml/min/1.73 m$^2$)", fontsize=6)
+        aa.set_xlabel("baseline eGFR (ml/min/1.73 m²)", fontsize=6)
         aa.set_ylabel(ylab, fontsize=6)
         aa.text(0.03, 0.97,
-                f"$\\rho$ {r.spearman:+.2f}\np {r.p:.4f}, n {int(r.n)}",
+                f"$\\rho$ {r.spearman:+.2f}\n95 % CI {r.ci_lo:+.2f} to {r.ci_hi:+.2f}\np {r.p:.4f}, n {int(r.n)}",
                 transform=aa.transAxes, va="top", ha="left", fontsize=5.4, color="0.25")
         aa.set_title(ylab, loc="right", fontsize=5.8, color="0.35")
         FC.panel(aa, letter, x=-0.30, y=1.10, size=8.0)
@@ -80,7 +80,8 @@ def main():
     FC.panel(ac, "c", x=-0.30, y=1.10, size=8.0)
 
     fig.subplots_adjust(left=0.075, right=0.995, bottom=0.235, top=0.88)
-    FC.save(fig, STEM, tight=False)
+    FC.save(fig, STEM, tight=False,
+            title="Figure 6 | Exploratory clinical associations of the adapted score")
 
 
 if __name__ == "__main__":

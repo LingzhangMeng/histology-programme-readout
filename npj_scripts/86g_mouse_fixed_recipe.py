@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-86g_mouse_fixed_recipe.py — the one cell of the matrix the fixed recipe had never been run on:
-MOUSE. Does label-free domain adaptation (DAN d = 256, λ = 1.0, 5-seed ensemble) — the recipe that
-made the HUMAN cohorts portable — also carry the readout across species, with zero mouse labels?
+86g_mouse_fixed_recipe.py — the fixed recipe applied to the GSE322686 mouse lupus-nephritis arm.
+Does target-label-free domain adaptation (DAN d = 256, λ = 1.0, 5-seed ensemble), which improved
+the human development cohorts, also carry the readout across species with zero mouse labels?
 
 The mouse arm so far (60c/60d): zero-shot KPMP ridge −0.0143, within-mouse leave-one-section-out
-ceiling 0.6278, few-shot k = 1 → 0.5242 (60d). So the species gap is currently only repaired by
-mouse labels. This script runs the frozen recipe with source = the three development human cohorts
+reference 0.6278, few-shot k = 1 → 0.5242 (60d). In this GSE322686 deposit, few-shot outperforms
+the adapted result; other mouse deposits can transfer zero-shot.
+This script runs the frozen recipe with source = the three development human cohorts
 pooled and target = the mouse tiles (unlabeled for the MK-MMD term), and compares it with:
 
   * zero_shot_kpmp      — reproduce 60c's −0.0143 (in-run positive control)
   * zero_shot_pooled    — the 3-human-cohort pooled ridge applied to mouse (new baseline)
   * dan_d256            — THE FIXED RECIPE (76b/77d: d = 256, λ = 1.0, 5-seed ensemble)
-  * within_LODO         — leave-one-section-out ridge inside mouse (ceiling; control: 0.6278)
+  * within_LODO         — leave-one-section-out ridge inside mouse (empirical reference; control: 0.6278)
   * few-shot k = 1/2/3  — read from 60d (label cost of the mouse arm), quoted not recomputed
   * shuffle null        — 200 within-section label permutations of the fixed-recipe predictions
 
@@ -121,7 +122,7 @@ def main():
               f"[{time.time() - t0:.0f}s]", flush=True)
         return met
 
-    # ---- controls: the 60c zero-shot (must reproduce) and the within-mouse ceiling
+    # ---- controls: the 60c zero-shot (must reproduce) and the within-mouse reference
     sk = StandardScaler().fit(co["KPMP"]["E"])
     rk = RidgeCV(alphas=V.ALPHAS).fit(sk.transform(co["KPMP"]["E"]), co["KPMP"]["y"])
     m_zs = add("zero_shot_kpmp", "cross-species zero-shot (KPMP ridge, 60c control)",
@@ -136,7 +137,7 @@ def main():
         sb = StandardScaler().fit(tgt["E"][tr])
         mb = RidgeCV(alphas=V.ALPHAS).fit(sb.transform(tgt["E"][tr]), yt[tr])
         p[te] = mb.predict(sb.transform(tgt["E"][te]))
-    m_loso = add("within_LODO", "within-mouse leave-one-section-out (ceiling, 60c control)", p)
+    m_loso = add("within_LODO", "within-mouse leave-one-section-out (reference, 60c control)", p)
 
     assert abs(m_zs["spearman_per_sample_median"] - REF_ZEROSHOT) < 2e-3, (
         f"60c zero-shot control failed: {m_zs['spearman_per_sample_median']} vs {REF_ZEROSHOT}")
@@ -144,12 +145,12 @@ def main():
         f"60c LOSO control failed: {m_loso['spearman_per_sample_median']} vs {REF_LOSO}")
     print("    [control] 60c zero-shot and LOSO reproduced", flush=True)
 
-    # ---- THE FIXED RECIPE: label-free DAN, d = 256, λ = 1.0, 5-seed ensemble
+    # ---- THE FIXED RECIPE: target-label-free DAN, d = 256, λ = 1.0, 5-seed ensemble
     P = np.stack([V.train_dan(Xs, yz, Xt, Xt, lam=V.LAM, d=256, seed=sd) for sd in V.SEEDS])
     pred = P.mean(0)
     indiv = [V.metrics(P[i], yt, st, dn)[0]["spearman_per_sample_median"]
              for i in range(len(V.SEEDS))]
-    m_dan = add("dan_d256", "THE FIXED RECIPE (label-free DAN, no mouse labels)", pred)
+    m_dan = add("dan_d256", "THE FIXED RECIPE (target-label-free DAN, no mouse programme labels)", pred)
     print(f"    (individual seeds {np.mean(indiv):+.4f} ± {np.std(indiv):.4f})", flush=True)
 
     # ---- the label-cost reference: few-shot numbers already on disk (60d / 60c)
@@ -189,7 +190,7 @@ def main():
     order = ["zero_shot_kpmp", "zero_shot_pooled", "dan_d256", "fewshot_k1", "fewshot_k2",
              "fewshot_k3", "within_LODO"]
     labels = ["zero-shot", "pooled\nridge", "FIXED\nRECIPE", "few-shot\nk = 1", "k = 2",
-              "k = 3", "ceiling\n(LOSO)"]
+              "k = 3", "reference\n(LOSO)"]
     vals = [float(summ.loc[summ.model == m, "spearman_per_section_median"].iloc[0])
             for m in order]
     cols = ["0.62", FC.M_POOL, FC.M_FIX, FC.CP["jama"][4], FC.CP["jama"][4], FC.CP["jama"][4],
@@ -204,7 +205,7 @@ def main():
     q95 = float(np.quantile(null, 0.95))
     ax[0].plot([x[2] - 0.33, x[2] + 0.33], [q95, q95], color="k", lw=0.8, ls=":")
     ax[0].set_xticks(x)
-    ax[0].set_xticklabels(labels, fontsize=4.8)
+    ax[0].set_xticklabels(labels, fontsize=5.0)
     ax[0].set_ylabel("per-section Spearman (median)")
     ax[0].set_ylim(-0.08, 0.70)
     ax[0].set_title("mouse arm: 4 sections, no donor identity", loc="right", fontsize=5.8,

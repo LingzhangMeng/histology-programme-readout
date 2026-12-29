@@ -1,0 +1,4 @@
+comparison,donor,delta,n_donors,median_delta,n_positive,exact_one_sided_sign_p,boot_ci_lo,boot_ci_hi
+dan_fixed_d256_lam1 vs zero_shot_pooled,,,2.0,0.017084976042062508,1.0,0.75,-0.05847436694051486,0.09264431902463988
+dan_fixed_d256_lam1 vs zero_shot_pooled,B15,-0.05847436694051486,,,,,,
+dan_fixed_d256_lam1 vs zero_shot_pooled,C1,0.09264431902463988,,,,,,

@@ -177,6 +177,7 @@ def main():
     ax.set_ylabel("per-sample Spearman (4-seed ensemble)")
     ax.set_title("74b — DAN on raw vs raw+augmented source features (bars = raw+aug)")
     ax.legend(fontsize=7, frameon=False)
+    figure_style.relabel_cohorts(fig)
     fig.tight_layout()
     fig.savefig(f"{OUT_P}/74b_dan_aug.pdf")
     fig.savefig(f"{OUT_P}/74b_dan_aug.jpeg", dpi=300, facecolor="white")
